@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="sr-Latn"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vežba 5 · Presek piramide</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;max-width:1000px;padding:20px;font:16px/1.5 system-ui;color:#162e42;background:#f7fafb}a{color:#096858}h1{font-size:clamp(24px,4vw,38px);margin:.4em 0}section,figure{background:white;border:1px solid #bacbd1;border-radius:10px;padding:14px;margin:12px 0}nav{display:flex;justify-content:space-between;align-items:center}button{font:inherit;padding:6px 12px}p{margin:.5em 0}.views{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:10px}svg{width:100%;display:block}text{font:4px system-ui;paint-order:stroke;stroke:white;stroke-width:1px}figcaption{font-weight:650}
+</style>
+<a href="index.html">← Nacrtna geometrija</a><h1>Vežba 5 · Presek piramide</h1>
+<p>A(0; 0; 5), B(7; 0; 7), C(11; 0; 2), D(3; 0; 0), S(14; 7; 12). Ravan T(19; 7; 12) zadata je odsečcima na koordinatnim osama. Odredi obe projekcije preseka i njegovu pravu veličinu.</p>
+<section aria-live="polite"><nav><button id="prev">← Nazad</button><strong id="count"></strong><button id="next">Dalje →</button></nav><h2 id="title"></h2><p id="explain"></p></section><div class="views" id="views"></div>
+<script>
+const base=[[0,0,5],[7,0,7],[11,0,2],[3,0,0]], apex=[14,7,12];
+const level=([x,y,z])=>x/19+y/7+z/12;
+const cut=base.map(p=>p.map((v,i)=>v+(apex[i]-v)*(1-level(p))/(level(apex)-level(p))));
+const steps=[
+ ['Ucrtaj osnovu ABCD','Svako teme osnove ima y = 0. U nacrtu nanesi x i visinu z i poveži A–B–C–D–A. U osnovi sva četiri temena leže na osi x.'],
+ ['Dodaj vrh S','Na projektoru x = 14 odmeri z = 12 iznad ose za S″ i y = 7 ispod ose za S′. Spoji obe projekcije vrha sa odgovarajućim temenima. Prikazane su sve konstruktivne ivice.'],
+ ['Povuci tragove ravni T','Na osi x označi X(19; 0; 0). Spoji ga sa Z(0; 0; 12) u nacrtu za trag T₂, a sa Y(0; 7; 0) u osnovi za T₁.'],
+ ['Nađi I na ivici AS','Kroz AS položi pomoćnu vertikalnu ravan. Njen horizontalni trag je prava A′S′, a vertikalni trag je projektor kroz A″. Njihovi preseci sa T₁ i T₂ daju dve tačke zajedničke prave pomoćne i sečne ravni. U nacrtu spoji njihove projekcije. Presek te prave sa A″S″ je I″. Spusti projektor do A′S′ za I′.'],
+ ['Zatvori presek','Ponovi konstrukciju na BS, CS i DS za II, III i IV. U svakoj projekciji spoji I–II–III–IV–I. Svaka stranica tako pripada jednoj bočnoj strani piramide.'],
+ ['Obori ravan oko T₁','Za svaku tačku P spusti iz P′ normalu na T₁ do stope H. Prava dužina HP je hipotenuza trougla sa katetama HP′ i visinom z tačke iz nacrta. Na istoj normali prenesi HP od H na drugu stranu traga. Spoji četiri oborene tačke redom. Prikazana je konstrukcija za I i ceo četvorougao u pravoj veličini.']
+];
+const ids=['I','II','III','IV'], names=['A','B','C','D'];
+const norm=Math.hypot(1/19,1/7), n=[1/19/norm,1/7/norm];
+function unfold([x,y,z]){
+ const d=(1-x/19-y/7)/norm, foot=[x+n[0]*d,y+n[1]*d];
+ return {foot,end:foot.map((v,i)=>v+n[i]*Math.hypot(d,z))};
+}
+let step=0;
+function diagram(top){
+ const suffix=top?'′':'″', project=p=>[p[0],top?p[1]:-p[2]], out=[];
+ const xy=p=>p.map(v=>4*v).join(' '), blue='#286689',green='#077867',orange='#a95416';
+ function line(a,b,color,dash=''){out.push('<path d="M '+xy(a)+' L '+xy(b)+'" fill="none" stroke="'+color+'" stroke-width=".55" stroke-dasharray="'+dash+'"/>')}
+ function dot(p,s,dx=0,dy=-1.3){out.push('<circle cx="'+4*p[0]+'" cy="'+4*p[1]+'" r=".85" fill="#203849"/><text x="'+4*(p[0]+dx)+'" y="'+4*(p[1]+dy)+'">'+s+'</text>')}
+ function poly(ps,color){out.push('<polygon points="'+ps.map(p=>xy(p).replace(' ',',')).join(' ')+'" fill="'+color+'" fill-opacity=".15" stroke="'+color+'" stroke-width=".8"/>')}
+ line([-1,0],[21,0],'#888');line([0,0],[0,top?9:-13],'#888');
+ base.forEach((p,i)=>{line(project(p),project(base[(i+1)%4]),blue);if(step>=1)line(project(p),project(apex),blue,i===1?'2 1':'');dot(project(p),names[i]+suffix)});
+ if(step>=1)dot(project(apex),'S'+suffix);
+ if(step>=2){line([19,0],top?[0,7]:[0,-12],orange);dot([19,0],'X');dot(top?[0,7]:[0,-12],top?'Y · T₁':'Z · T₂',.6)}
+ if(step===3){const x=1/(1/19+.5/7), k=[x,x/2,0], l=[0,0,12];line(project(k),project(l),green,'1 1');dot(project(k),'K'+suffix,.2,1.5);dot(project(l),'L'+suffix,-1.6,1.4)}
+ if(step>=4)poly(cut.map(project),green);
+ if(step>=3)cut.slice(0,step===3?1:4).forEach((p,i)=>dot(project(p),ids[i]+suffix,[0,0,.6,-1.8][i],[-.7,-.9,.9,1.3][i]));
+ if(step===5&&top){const folded=cut.map(unfold);line(project(cut[0]),folded[0].end,orange,'1 1');dot(folded[0].foot,'H');poly(folded.map(f=>f.end),green);folded.forEach((f,i)=>dot(f.end,ids[i]+'₀',i===3?-2:.5,i%2?1.5:-.7))}
+ return '<figure><figcaption>'+(top?'Osnova · π₁':'Nacrt · π₂')+'</figcaption><svg role="img" aria-label="'+(top?'Osnova':'Nacrt')+', '+steps[step][0]+'" viewBox="-10 '+(top?'-10':'-57')+' 98 '+(top&&step===5?100:67)+'">'+out.join('')+'</svg></figure>';
+}
+function render(){count.textContent=(step+1)+' / '+steps.length;title.textContent=steps[step][0];explain.textContent=steps[step][1];views.innerHTML=diagram(false)+diagram(true);prev.disabled=step===0;next.disabled=step===steps.length-1}
+prev.onclick=()=>{step--;render()};next.onclick=()=>{step++;render()};render();
+</script></html>
