@@ -746,7 +746,7 @@ function buildRotScene(a,b,space,id,V,camV,camDir){
   const L=(lay,p,q,col,w=1.5,dash=null,al=1)=>sc[lay].push({p,q,col,w,dash,al});
   const PL=(lay,arr,col,w=1.8,dash=null,al=1)=>{if(arr.length>1)sc[lay].push({pts:arr,col,w,dash,al});};
   const ARC=(lay,fn,t0,t1,col,w=1.8,dash=null,al=1,n=56)=>{const arr=[];for(let i=0;i<=n;i++)arr.push(fn(t0+(t1-t0)*(i/n)));PL(lay,arr,col,w,dash,al);};
-  const Dt=(p,lbl,tag,col,on=false,al=1)=>sc.dots.push({p,num:lbl,tag,col,r:on?4.5:(many?2.6:3.3),al,on});
+  const Dt=(p,lbl,tag,col,on=false,al=1,lx=6,ly=-5)=>sc.dots.push({p,num:lbl,tag,col,r:on?4.5:(many?2.6:3.3),al,on,lx,ly});
   const Tx=(p,t,col,dx=6,dy=-5)=>sc.texts.push({p,t,col,dx,dy});
   const addPlanes=(u0,u1,y1,z1,hasOrigin,n3)=>{
     sc.quads.push({pts:[P2(u0,0),P2(u1,0),P2(u1,z1),P2(u0,z1)],col:COL.p2,name:'π2'});
@@ -964,7 +964,7 @@ function buildRotScene(a,b,space,id,V,camV,camDir){
     addPlanes(-4.2,8.8,9.8,7.2,true,n3);
     drawPlaneTraces(pl,si>=1,false);
     // Zadata tacka A na t2
-    Dt(P1(P[0][0],P[0][1]),'A',1,COL.p1,st.act===0); Dt(P2(P[0][0],P[0][2]),'A',2,COL.p2,st.act===0);
+    Dt(P1(P[0][0],P[0][1]),'A',1,COL.p1,st.act===0,1,6,13); Dt(P2(P[0][0],P[0][2]),'A',2,COL.p2,st.act===0);
     L('L0',P1(P[0][0],0),P2(P[0][0],P[0][2]),COL.g,1.2,[3,3]);
     if(si>=1){
       const a0=P0[0];
@@ -996,7 +996,7 @@ function buildRotScene(a,b,space,id,V,camV,camDir){
         L('L0',P1(q0[0],q0[1]),P1(p[0],p[1]),COL.g,1,[3,3],.6);
         L('L2',P1(p[0],p[1]),P1(q[0],q[1]),COL.p1,2.1); L('L2',P2(p[0],p[2]),P2(q[0],q[2]),COL.p2,2.1);
         L('L0',P1(p[0],p[1]),P2(p[0],p[2]),COL.g,1,[3,4],.45);
-        Dt(P1(p[0],p[1]),O.lab[i],1,COL.p1,i===st.act); Dt(P2(p[0],p[2]),O.lab[i],2,COL.p2,i===st.act);
+        Dt(P1(p[0],p[1]),O.lab[i],1,COL.p1,i===st.act,1,6,i===0?13:-5); Dt(P2(p[0],p[2]),O.lab[i],2,COL.p2,i===st.act,1,i===1?-18:6,-5);
         if(space>0)L('L2',p,q,COL.ink,2.3,null,space);
       }
     }
@@ -1036,7 +1036,7 @@ function buildRotScene(a,b,space,id,V,camV,camDir){
       P.forEach((p,i)=>{
         const on=eEnds?eEnds.has(i):i===st.act;
         if(on)L('L0',P1(p[0],p[1]),P2(p[0],p[2]),COL.z,1.3,[4,3],.75);
-        Dt(P1(p[0],p[1]),O.lab[i],1,COL.p1,on); Dt(P2(p[0],p[2]),O.lab[i],2,COL.p2,on);
+        Dt(P1(p[0],p[1]),O.lab[i],1,COL.p1,on,1,6,i===0?13:-5); Dt(P2(p[0],p[2]),O.lab[i],2,COL.p2,on,1,i===7?-26:(i===1?-18:6),-5);
         if(space>0)Dt(p,O.lab[i],0,COL.ink,on,space);
       });
     }else if(space>0&&si===0){
@@ -1059,7 +1059,7 @@ function buildRotScene(a,b,space,id,V,camV,camDir){
       L('L0',P1(pl.xb,0),P1(s0[0]+bis[0]*2.5,s0[1]+bis[1]*2.5),COL.g,1.1,[6,3,2,3],.7);
       ARC('L2',th=>{const q=pl.rabat2D(circ3(th));return P1(q[0],q[1]);},0,2*Math.PI,COL.z,1.9,[6,3,2,3],.95,72);
       L('L1',P1(a0[0],a0[1]),P1(c0[0],c0[1]),COL.z,1.2,[3,3]); L('L1',P1(b0[0],b0[1]),P1(d0[0],d0[1]),COL.z,1.2,[3,3]);
-      for(const [q,lb] of [[s0,'S₀'],[a0,'A₀'],[b0,'B₀'],[c0,'C₀'],[d0,'D₀'],[t20,'T₂₀']])Dt(P1(q[0],q[1]),lb,-1,COL.z,lb==='S₀');
+      for(const [q,lb] of [[s0,'S₀'],[a0,'A₀'],[b0,'B₀'],[c0,'C₀'],[d0,'D₀'],[t20,'T₂₀']])Dt(P1(q[0],q[1]),lb,-1,COL.z,lb==='S₀'&&si<4,1,lb==='S₀'?-24:6,lb==='S₀'?5:-5);
       if(space>0&&st.rot<0.999)ARC('L2',th=>pl.rot3D(circ3(th),st.rot),0,2*Math.PI,COL.z,1.8,[4,3],space*.8,56);
     }
     const drawConeProj=(mapFn,viewV,col,w)=>{
@@ -1116,7 +1116,7 @@ function buildRotScene(a,b,space,id,V,camV,camDir){
       L('L3',P2(D.S0[0],D.S0[2]),P2(D.V0[0],D.V0[2]),COL.hi,3); Dt(P2(D.V0[0],D.V0[2]),'V₀″ (h=8)',-1,COL.hi,true);
       L('L2',P2(D.V0[0],D.V0[2]),P2(D.V[0],D.V[2]),COL.hi,1.7,[4,3]);
       L('L1',P2(D.V[0],D.V[2]),P1(D.V[0],D.V[1]),COL.hi,1.4,[3,4]);
-      Dt(P1(D.V[0],D.V[1]),'V',1,COL.p1,st.act===5||si===4); Dt(P2(D.V[0],D.V[2]),'V',2,COL.p2,st.act===5||si===4);
+      Dt(P1(D.V[0],D.V[1]),'V',1,COL.p1,st.act===5||si>=4,1,8,-4); Dt(P2(D.V[0],D.V[2]),'V',2,COL.p2,st.act===5||si===4);
       if(space>0){
         Dt(D.V,'V',0,COL.ink,true,space); L('L2',D.S0,D.V,COL.hi,2.2,null,space);
         if(si===4){
@@ -1166,14 +1166,15 @@ function render(cv,sc,proj,o){
   const txt=(t,x,y,col)=>{ctx.lineWidth=3;ctx.strokeStyle='#fff';ctx.strokeText(t,x,y);ctx.fillStyle=col;ctx.fillText(t,x,y);};
   const G=new Map();
   for(const d of sc.dots){const p=proj(d.p),key=d.tag+'|'+Math.round(p[0]*2)+'|'+Math.round(p[1]*2);
-    let g=G.get(key); if(!g){g={p,nums:[],tag:d.tag,col:d.col,r:d.r,al:d.al,on:false};G.set(key,g);}
-    if(!g.nums.includes(d.num))g.nums.push(d.num); if(d.on){g.on=true;g.r=Math.max(g.r,d.r);} g.al=Math.max(g.al,d.al);}
+    let g=G.get(key); if(!g){g={p,nums:[],tag:d.tag,col:d.col,r:d.r,al:d.al,on:false,lx:d.lx??6,ly:d.ly??-5};G.set(key,g);}
+    if(!g.nums.includes(d.num))g.nums.push(d.num); if(d.on){g.on=true;g.r=Math.max(g.r,d.r);} g.al=Math.max(g.al,d.al);
+    if(d.lx!==undefined&&(d.lx!==6||d.ly!==-5)){g.lx=d.lx;g.ly=d.ly;}}
   const out=[];
   for(const g of [...G.values()].sort((a,b)=>a.on-b.on)){
     const p=g.p; ctx.globalAlpha=g.al; ctx.fillStyle=g.col; ctx.beginPath(); ctx.arc(p[0],p[1],g.r,0,7); ctx.fill();
     ctx.strokeStyle='#fff'; ctx.lineWidth=1; ctx.stroke();
     ctx.font=(g.on?'700 ':'600 ')+(many&&!g.on?11:13)+'px Segoe UI,sans-serif';
-    if(!(o.quads&&many&&g.tag>0&&!g.on))txt((o.quads&&many&&g.tag>0?g.nums[0]:g.nums.join(','))+PR(g.tag),p[0]+6,p[1]-5,g.on&&g.tag===0?COL.z:g.col);
+    if(!(o.quads&&many&&g.tag>0&&!g.on))txt((o.quads&&many&&g.tag>0?g.nums[0]:g.nums.join(','))+PR(g.tag),p[0]+g.lx,p[1]+g.ly,g.on&&g.tag===0?COL.z:g.col);
     out.push({x:p[0],y:p[1],nums:g.nums});
   }
   ctx.globalAlpha=1; ctx.font='600 13px Segoe UI,sans-serif';
@@ -1196,7 +1197,7 @@ function sightGeom(vp){
   const pCen=M.proj2(kc,M.prevPl), fCen=M.foot2(kc), dc=Math.max(1e-6,M.depth(kc));
   const dir=[(fCen[0]-pCen[0])/dc,(fCen[1]-pCen[1])/dc];
   const dmax=Math.max(...P.map(p=>M.depth(coords(S,p))));
-  const tail=[fCen[0]-dir[0]*(dmax+1.65),fCen[1]-dir[1]*(dmax+1.65)], head=[fCen[0]-dir[0]*(dmax+0.55),fCen[1]-dir[1]*(dmax+0.55)];
+  const tail=[fCen[0]-dir[0]*(dmax+2.05),fCen[1]-dir[1]*(dmax+2.05)], head=[fCen[0]-dir[0]*(dmax+0.95),fCen[1]-dir[1]*(dmax+0.95)];
   return {M,dir,dmax,tail,head};
 }
 let last2=null;
@@ -1213,14 +1214,14 @@ function draw(){
       const arr=l.pts||[l.p,l.q];
       for(const p of arr){bx.u0=Math.min(bx.u0,p[0]-.9);bx.u1=Math.max(bx.u1,p[0]+1.3);bx.v0=Math.min(bx.v0,p[2]-.9);bx.v1=Math.max(bx.v1,p[2]+.9);}
     }
-    if(B){const vps=rotM?[1,2]:[3,4]; for(const vp of vps){const sg=sightGeom(vp);for(const q of [sg.tail,sg.head]){bx.u0=Math.min(bx.u0,q[0]-1.1);bx.u1=Math.max(bx.u1,q[0]+1.1);bx.v0=Math.min(bx.v0,q[1]-.9);bx.v1=Math.max(bx.v1,q[1]+.9);}}}
+    if(B||st.O.name==='r2'){const vps=rotM?[1,2]:[3,4]; for(const vp of vps){const sg=sightGeom(vp);for(const q of [sg.tail,sg.head]){bx.u0=Math.min(bx.u0,q[0]-1.6);bx.u1=Math.max(bx.u1,q[0]+1.6);bx.v0=Math.min(bx.v0,q[1]-1.8);bx.v1=Math.max(bx.v1,q[1]+1.8);}}}
     st.box=bx;
   }
-  const cu=(bx.u0+bx.u1)/2, cv_=(bx.v0+bx.v1)/2;
-  const S2=Math.min(w2/(bx.u1-bx.u0),(h2-24)/(bx.v1-bx.v0));
-  const to2=p=>[w2/2+(p[0]-cu)*S2,h2/2+12-(p[2]-cv_)*S2,0];
+  const cu=(bx.u0+bx.u1)/2, cv_=(bx.v0+bx.v1)/2, padT=30, padB=10, cy2=padT+(h2-padT-padB)/2;
+  const S2=Math.min((w2-16)/(bx.u1-bx.u0),(h2-padT-padB)/(bx.v1-bx.v0));
+  const to2=p=>[w2/2+(p[0]-cu)*S2,cy2-(p[2]-cv_)*S2,0];
   const r2=render(c2,flat,to2,{quads:false});
-  last2={S2,dots:r2.dots,segs:r2.segs,toW:(x,y)=>[(x-w2/2)/S2+cu,-(y-h2/2-12)/S2+cv_],toS:q=>to2([q[0],0,q[1]])};
+  last2={S2,dots:r2.dots,segs:r2.segs,toW:(x,y)=>[(x-w2/2)/S2+cu,-(y-cy2)/S2+cv_],toS:q=>to2([q[0],0,q[1]])};
   overlay2(c2.getContext('2d'));
   if(!st.cam){
     const q0=(rotM?buildRotScene(0,0,1,lastStep,{}):buildScene(0,0,0,0,FULL,{})).quads.flatMap(q=>q.pts);
@@ -1228,13 +1229,13 @@ function draw(){
     for(const p of q0)for(let i=0;i<3;i++){lo[i]=Math.min(lo[i],p[i]);hi[i]=Math.max(hi[i],p[i]);}
     st.cam={c:mul(add(lo,hi),.5),d:Math.hypot(...sub(hi,lo))};
   }
-  const g=a/HP, yaw=st.yaw*(1-g), pit=st.pitch*(1-g);
-  const Sflat=Math.min(w3/(bx.u1-bx.u0),(h3-24)/(bx.v1-bx.v0));
+  const g=a/HP, yaw=st.yaw*(1-g), pit=st.pitch*(1-g), cy3=padT+(h3-padT-padB)/2;
+  const Sflat=Math.min((w3-16)/(bx.u1-bx.u0),(h3-padT-padB)/(bx.v1-bx.v0));
   const S3=(Math.min(w3,h3*1.3)/(st.cam.d*.98)*(1-g)+Sflat*g)*st.zoom;
   const pv0=st.cam.c, pv=[pv0[0]*(1-g)+cu*g,pv0[1]*(1-g),pv0[2]*(1-g)+cv_*g];
   const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pit),sp=Math.sin(pit);
   const proj=p=>{const x=p[0]-pv[0],y=p[1]-pv[1],z=p[2]-pv[2],x1=x*cy+y*sy,y1=-x*sy+y*cy;
-    return [w3/2+x1*S3,h3/2+12-(z*cp-y1*sp)*S3,y1*cp+z*sp];};
+    return [w3/2+x1*S3,cy3-(z*cp-y1*sp)*S3,y1*cp+z*sp];};
   const space=clamp(1-st.f*8), camDir=[-sy*cp,cy*cp,sp];
   let camV=null;
   if(space>0&&B)camV=st.O.edges.map(([i,j])=>edgeRuns(B,pts()[i],pts()[j],camDir,0,28));
@@ -1251,10 +1252,23 @@ function drawArrow(ctx,a,b,col,w=2.4){
 }
 function pill2(ctx,t,x,y,col){
   ctx.save(); ctx.font='600 11.5px Segoe UI,sans-serif';
-  const w=ctx.measureText(t).width+10;
-  ctx.fillStyle='rgba(255,255,255,.92)'; ctx.strokeStyle=col; ctx.lineWidth=1;
-  ctx.beginPath(); ctx.roundRect?ctx.roundRect(x-w/2,y-9,w,18,9):ctx.rect(x-w/2,y-9,w,18); ctx.fill(); ctx.stroke();
-  ctx.fillStyle=col; ctx.fillText(t,x-w/2+5,y+4); ctx.restore();
+  const w=ctx.measureText(t).width+10, cw=ctx.canvas.clientWidth, ch=ctx.canvas.clientHeight;
+  const px=clamp(x,w/2+6,cw-w/2-6), py=clamp(y,38,ch-13);
+  ctx.fillStyle='rgba(255,255,255,.94)'; ctx.strokeStyle=col; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.roundRect?ctx.roundRect(px-w/2,py-9,w,18,9):ctx.rect(px-w/2,py-9,w,18); ctx.fill(); ctx.stroke();
+  ctx.fillStyle=col; ctx.fillText(t,px-w/2+5,py+4); ctx.restore();
+  return py;
+}
+function drawSight(ctx,vp,sg){
+  const colP=COL['p'+vp], A=last2.toS(sg.tail), H=last2.toS(sg.head);
+  const dx=H[0]-A[0], dy=H[1]-A[1], L=Math.hypot(dx,dy);
+  const py=pill2(ctx,`Pogled za π${vp} · bliže oku`,A[0],A[1]+(A[1]<H[1]?-13:13),colP);
+  let a0=A;
+  if(L>14&&Math.abs(dy)>1){
+    const need=A[1]<H[1]?py+11-A[1]:A[1]-(py-11);
+    if(need>0){const t=clamp(need/Math.abs(dy),0,Math.max(0,(L-12)/L)); a0=[A[0]+dx*t,A[1]+dy*t];}
+  }
+  drawArrow(ctx,a0,H,colP,2.6);
 }
 function overlay2(ctx){
   const id=stepId(), toS=last2.toS, vp=visPlane(), B=bodyOf();
@@ -1279,9 +1293,8 @@ function overlay2(ctx){
   }
   // Vizuelni prikaz smera pogleda (blize / dalje) i zraka zaklanjanja za aktivnu ivicu
   if(vp&&B){
-    const sg=sightGeom(vp), colP=COL['p'+vp], A=toS(sg.tail), H=toS(sg.head);
-    drawArrow(ctx,A,H,colP,2.6);
-    pill2(ctx,`Pogled za π${vp} · bliže oku`,A[0],A[1]+(A[1]<H[1]?-13:13),colP);
+    const sg=sightGeom(vp);
+    drawSight(ctx,vp,sg);
     if(st.eAct!==null&&(!st.vquiz.on||st.vquiz.done.has(st.eAct))){
       const P=pts(), r=edgeRule(B,P,st.O.edges,st.S,vp,st.eAct);
       const ref3=r.xing?r.xing.p1:lerp3(P[r.i],P[r.j],.5), kRef=coords(st.S,ref3);
@@ -1311,9 +1324,7 @@ function overlay2(ctx){
       ctx.restore();
     }
   }else if(st.O.name==='r2'&&vp){
-    const sg=sightGeom(vp), colP=COL['p'+vp], A=toS(sg.tail), H=toS(sg.head);
-    drawArrow(ctx,A,H,colP,2.6);
-    pill2(ctx,`Pogled za π${vp} · bliže oku`,A[0],A[1]+(A[1]<H[1]?-13:13),colP);
+    drawSight(ctx,vp,sightGeom(vp));
   }
 }
 
