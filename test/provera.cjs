@@ -323,4 +323,42 @@ for (const [name, z] of Object.entries(ZAD)) {
   console.log('9) Oko 1-4: ' + N + ' polozaja osa, oba lanca; projektor = tacka, slika = crtez ' + JSON.stringify(m));
 }
 
+// 10) Put oka: susedna oka = okret 90° oko zajednicke ose (1x2, Kx3, 3x4) bez dodatnog okreta slike; tacka na ekranu klizi upravno na osu (po ordinali)
+{
+  const { eyeView, camScr, camRows, rowsCam, rotAx, eyeRoute } = new Function(blk('MATH') + '; return {eyeView,camScr,camRows,rowsCam,rotAx,eyeRoute};')();
+  const m = { okvir: 0, ugao: 0, okret: 0, kraj: 0, osa: 0, ordinala: 0, ime: 0, putevi: 0 }, N = 1500;
+  const dif = (A, B) => Math.max(...A.map((r, i) => Math.max(...r.map((x, j) => Math.abs(x - B[i][j])))));
+  for (let i = 0; i < N; i++) {
+    const y = rnd(-4, 4), p = i % 5 === 0 ? (i % 10 ? HP : -HP) : rnd(-HP, HP), r = rnd(-4, 4), R = camRows(y, p, r), C = rowsCam(R);
+    m.okvir = Math.max(m.okvir, dif(R, camRows(C.yaw, C.pitch, C.roll)));
+    const v = [rnd(-3, 3), rnd(-3, 3), rnd(-3, 3)], s = camScr(v, y, p, r); m.okvir = Math.max(m.okvir, ...R.map((row, j) => Math.abs(dot(row, v) - s[j])));
+    const base = i % 2 ? 1 : 2;
+    const S = { base, A: [rnd(6, 8), base === 1 ? rnd(-4, -1) : rnd(1, 4)], th: rnd(-1.5, 3), B: [rnd(-1, 1), rnd(6, 8)], ps: rnd(-1.5, 1.5) };
+    norm(S, [[1, 1, 1]]);
+    const F = frames(S, 0, 0, 0), dirOf = { '1x2': [1, 0, 0], [base + 'x3']: unit(sub(F.pi3(1, 0), F.pi3(0, 0))), '3x4': unit(sub(F.pi4(1, 0), F.pi4(0, 0))) };
+    const free = { yaw: -0.6, pitch: 0.42, roll: 0 }, has = { 3: true, 4: true };
+    for (const a of [0, 1, 2, 3, 4]) for (const b of [0, 1, 2, 3, 4]) {
+      if (a === b) continue;
+      const Ea = a ? eyeView(S, a) : free, legs = eyeRoute(S, a, b, camRows(Ea.yaw, Ea.pitch, Ea.roll), has, free); m.putevi++;
+      const chain = [3 - base, base, 3, 4];
+      if (a && b && legs.length !== Math.abs(chain.indexOf(a) - chain.indexOf(b))) m.ime++;
+      for (const L of legs) {
+        const Rend = L.Rm.map((row, j) => j < 2 ? rotAx(row, L.R1[2], L.roll) : row);
+        m.kraj = Math.max(m.kraj, dif(Rend, L.R1));
+        if (!L.from || !L.to) continue;
+        if (!L.name) { m.ime++; continue; }
+        m.ugao = Math.max(m.ugao, Math.abs(L.ang - HP)); m.okret = Math.max(m.okret, Math.abs(L.roll));
+        m.osa = Math.max(m.osa, Math.hypot(...cross(L.ax, dirOf[L.name])));
+        const P = [rnd(0, 5), rnd(0, 5), rnd(0, 5)], a0 = dot(P, L.ax);
+        for (const t of [0.2, 0.5, 0.9]) {
+          const R = L.R0.map(row => rotAx(row, L.ax, L.ang * t)), sp = [dot(R[0], P), dot(R[1], P)], sa = [dot(R[0], L.ax), dot(R[1], L.ax)];
+          m.ordinala = Math.max(m.ordinala, Math.abs(sp[0] * sa[0] + sp[1] * sa[1] - a0), Math.abs(Math.hypot(...sa) - 1));
+        }
+      }
+    }
+  }
+  if (m.okvir > 1e-9 || m.ugao > 1e-9 || m.okret > 1e-9 || m.kraj > 1e-9 || m.osa > 1e-9 || m.ordinala > 1e-9 || m.ime) bad('put oka: ' + JSON.stringify(m));
+  console.log('10) Put oka: ' + m.putevi + ' puteva; susedna oka = 90° oko zajednicke ose, bez okreta slike; tacka klizi po ordinali ' + JSON.stringify(m));
+}
+
 console.log(fail ? `PADA (${fail})` : 'PROLAZI'); process.exit(fail ? 1 : 0);

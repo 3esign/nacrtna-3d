@@ -68,6 +68,8 @@
   #gEye button.on{background:var(--ink);color:#fff}
   #eyeNote{display:none;background:#faf5ff;border:1px solid var(--line);border-left:3px solid var(--p4);border-radius:8px;padding:5px 9px;font-size:12.5px;line-height:1.35}
   #eyeNote.on{display:block}
+  #eyeRow{display:flex;gap:8px;align-items:flex-start;width:100%} #eyeNote{flex:1;min-width:0}
+  #cEye{display:none;flex:none;width:112px;height:112px;min-height:0;border:1px solid var(--line);border-radius:8px;background:#fff} #cEye.on{display:block}
   html{-webkit-text-size-adjust:100%} button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
   #c2{touch-action:manipulation}
   button.sec{font-weight:650;border-color:#94a3b8}
@@ -145,7 +147,7 @@
 <div class="steps" id="gStep"></div>
 
 <main>
-  <div class="pane"><h2 id="h3d">3D prostor · vuci mišem, točkić zumira</h2><canvas id="c3"></canvas><div id="eyeBar"><div class="grp" id="gEye"><span>👁 Oko</span><button data-eye="1" title="Pogled odozgo, upravno na π1">Oko 1</button><button data-eye="2" title="Pogled spreda, upravno na π2">Oko 2</button><button data-eye="3" title="Pogled upravno na novu ravan π3">Oko 3</button><button data-eye="4" title="Pogled upravno na novu ravan π4">Oko 4</button></div><div id="eyeNote"></div></div><div id="list"></div></div>
+  <div class="pane"><h2 id="h3d">3D prostor · vuci mišem, točkić zumira</h2><canvas id="c3"></canvas><div id="eyeBar"><div class="grp" id="gEye"><span>👁 Oko</span><button data-eye="1" title="Pogled odozgo, upravno na π1">Oko 1</button><button data-eye="2" title="Pogled spreda, upravno na π2">Oko 2</button><button data-eye="3" title="Pogled upravno na novu ravan π3">Oko 3</button><button data-eye="4" title="Pogled upravno na novu ravan π4">Oko 4</button></div><div id="eyeRow"><canvas id="cEye" aria-label="Mapa: gde je oko oko predmeta"></canvas><div id="eyeNote"></div></div></div><div id="list"></div></div>
   <div class="pane"><h2 id="h2d">Crtež (oborene ravni) · klik na tačku ili ivicu</h2><canvas id="c2"></canvas></div>
 </main>
 
@@ -392,6 +394,37 @@ function eyeView(S,pl){
   const pitch=Math.asin(Math.max(-1,Math.min(1,u[2]))), yaw=Math.abs(Math.cos(pitch))<1e-9?0:Math.atan2(-u[0],u[1]);
   const Us=camScr(sub(F[fn](1,0),F[fn](0,0)),yaw,pitch,0), U2=sub(G[fn](1,0),G[fn](0,0));
   return {u,yaw,pitch,roll:Math.atan2(U2[2],U2[0])-Math.atan2(Us[1],Us[0])};
+}
+// Kamera kao okvir: redovi = ekran desno, ekran gore, pravac od predmeta ka oku (svet). camScr(v) = [R0·v, R1·v, R2·v].
+function camRows(yaw,pit,roll){
+  const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pit),sp=Math.sin(pit),cr=Math.cos(roll),sr=Math.sin(roll);
+  const X0=[cy,sy,0],Y0=[sy*sp,-cy*sp,cp];
+  return [[0,1,2].map(i=>X0[i]*cr-Y0[i]*sr),[0,1,2].map(i=>X0[i]*sr+Y0[i]*cr),[-sy*cp,cy*cp,sp]];
+}
+function rowsCam(R){
+  const D=R[2], pitch=Math.asin(Math.max(-1,Math.min(1,D[2]))), yaw=Math.hypot(D[0],D[1])<1e-12?0:Math.atan2(-D[0],D[1]);
+  const cy=Math.cos(yaw),sy=Math.sin(yaw),sp=Math.sin(pitch),cp=Math.cos(pitch);
+  return {yaw,pitch,roll:Math.atan2(-dot(R[0],[sy*sp,-cy*sp,cp]),dot(R[0],[cy,sy,0]))};
+}
+const rotAx=(v,a,t)=>{const c=Math.cos(t),s=Math.sin(t),k=cross(a,v),d=dot(a,v);return [0,1,2].map(i=>v[i]*c+k[i]*s+a[i]*d*(1-c));};
+// Put oka od okvira R0 (oko `from`, 0 = slobodan pogled) do oka `to` (0 = slobodan pogled `free`).
+// Susedna oka u lancu [Dp, K, 3, 4] gledaju upravno na dve upravne ravni: skok je okret za tacno 90° oko njihove
+// zajednicke ose (1x2, Kx3, 3x4), a slika posle okreta je vec okrenuta kao na crtezu. Ostali putevi: najkraci luk, pa okret slike.
+function eyeRoute(S,from,to,R0,has,free){
+  const K=S.base, chain=[3-K,K,3,4].filter(n=>n<3||has[n]), ia=chain.indexOf(from), ib=chain.indexOf(to), stops=[];
+  if(from&&to&&ia>=0&&ib>=0&&ia!==ib){const s=ia<ib?1:-1;for(let i=ia+s;;i+=s){stops.push(chain[i]);if(i===ib)break;}}
+  else stops.push(to);
+  const axName=(a,b)=>{const p=[a,b].sort().join('');return p==='12'?'1x2':p===[K,3].sort().join('')?K+'x3':p==='34'?'3x4':null;};
+  const legs=[]; let R=R0, prev=from;
+  for(const n of stops){
+    const E=n?eyeView(S,n):free, R1=camRows(E.yaw,E.pitch,E.roll);
+    const c=cross(R[2],R1[2]), sn=Math.hypot(...c), cs=dot(R[2],R1[2]), ang=Math.atan2(sn,cs);
+    const ax=sn>1e-9?mul(c,1/sn):R[1].slice(), Rm=R.map(r=>rotAx(r,ax,ang));
+    const roll=Math.atan2(dot(cross(Rm[0],R1[0]),R1[2]),dot(Rm[0],R1[0]));
+    legs.push({from:prev,to:n,R0:R,Rm,R1,ax,ang,roll,name:prev&&n?axName(prev,n):null});
+    R=R1; prev=n;
+  }
+  return legs;
 }
 //MATH-END
 
@@ -672,7 +705,7 @@ function defaultS(base){
 }
 function resetObj(name){
   st.sec=ROT_META[name]?'rot':'tr';
-  if(st.eye){st.eye=0;st.eyeLock=false;st.yaw=-0.6;st.pitch=0.42;st.roll=0;}
+  if(st.eye||st.eyeAnim){stopEye();st.eye=0;st.eyeLock=false;st.yaw=-0.6;st.pitch=0.42;st.roll=0;}
   st.O=mkObj(name); st.off=st.O.def.slice(); st.act=0; st.eAct=null; st.vpl=0; st.rot=1; st.box=null; st.cam=null; st.visKey=''; resetQuiz();
   if(name==='r1')st.S={...R1_DATA.S,A:R1_DATA.S.A.slice(),B:R1_DATA.S.B.slice()};
   else if(name==='r2')st.S={...R2_DATA.S,A:R2_DATA.S.A.slice(),B:R2_DATA.S.B.slice()};
@@ -744,6 +777,13 @@ function buildScene(a,b,c,space,fl,V,camV){
     const lb=e===3?[a3,kept]:e===4?[a4,3]:e===Dp?[a12,kept]:fl.n3?[a3,3]:[a12,Dp];
     L('L0',lb[0][0],lb[0][1],COL['p'+lb[1]],8,null,.3*space);
     sc.texts.push({p:lb[0][1],t:'π'+lb[1]+' = prava',col:COL['p'+lb[1]],dx:8,dy:17,al:space});
+  }
+  const EAl=st.eyeAnim&&st.eyeAnim.L;
+  if(space>0&&EAl&&EAl.name){
+    // osa oko koje se oko okrece: lezi u obe ravni, zato miruje na ekranu (pravac) i obe slike je vide kao istu pravu
+    const sg=EAl.name==='1x2'?[F.pi2(X.u0,0),F.pi2(X.u1,0)]:EAl.name==='3x4'?[F.pi4(X.r1,0),F.pi4(X.r0,0)]:[F.pi3(X.T1,0),F.pi3(X.T0,0)];
+    L('L3',sg[0],sg[1],COL.hi,6,null,.55*space);
+    sc.texts.push({p:sg[1],t:'osa okreta '+EAl.name,col:'#b45309',dx:8,dy:-22,al:space,fit:true});
   }
   const p1=C.map(k=>F.pi1(k.x,-k.y)), p2=C.map(k=>F.pi2(k.x,k.z)), p3=C.map(k=>F.pi3(k.t,k.h)), p4=C.map(k=>F.pi4(k.r,k.s));
   const pk=kept===1?p1:p2, pd=kept===1?p2:p1;
@@ -1238,7 +1278,7 @@ function render(cv,sc,proj,o){
     out.push({x:p[0],y:p[1],nums:g.nums});
   }
   ctx.globalAlpha=1; ctx.font='600 13px Segoe UI,sans-serif';
-  for(const t of sc.texts){const p=proj(t.p); ctx.globalAlpha=t.al??1; txt(t.t,p[0]+t.dx-(t.dx<0?22:0),p[1]+t.dy,t.col);}
+  for(const t of sc.texts){const p=proj(t.p); ctx.globalAlpha=t.al??1; let x=p[0]+t.dx-(t.dx<0?22:0); if(t.fit)x=clamp(x,4,cv.clientWidth-ctx.measureText(t.t).width-4); txt(t.t,x,p[1]+t.dy,t.col);}
   const segs=o.quads?[]:sc.segs2.map(s=>({a:proj(s.pa),b:proj(s.pb),pl:s.pl,eIdx:s.eIdx}));
   return {dots:out,segs};
 }
@@ -1302,7 +1342,82 @@ function draw(){
   let camV=null;
   if(space>0&&B)camV=st.O.edges.map(([i,j])=>edgeRuns(B,pts()[i],pts()[j],camDir,0,28));
   render(c3,rotM?buildRotScene(a,b,space,id,V,camV,camDir):buildScene(a,b,c,space,fl,V,camV),proj,{quads:true});
+  const mapOn=!rotM&&!st.list&&(!!st.eyeAnim||(st.eye>0&&st.eyeAl>0.999)); $('cEye').classList.toggle('on',mapOn);
+  if(mapOn){eyeTrail(c3.getContext('2d'),proj); eyeMap(camDir);}
   rotM?infoRot():info();
+}
+// Oznake puta oka u 3D: trag izabrane tacke (dok se oko okrece oko ose, tacka na ekranu klizi upravno na osu = po ordinali)
+// i mala mapa „gde je oko“: isti predmet i ravni iz stalnog ugla, oko na sferi, stanice Oko 1-4 i put u boji ose.
+function eyeTrail(ctx,proj){
+  const EA=st.eyeAnim, L=EA&&EA.L;
+  if(L&&L.name&&(EA.ph==='travel'||EA.ph==='hold')){
+    const q=proj(pts()[st.act]); if(EA.ph==='travel')EA.trail.push([q[0],q[1]]);
+    const tr=EA.trail;
+    if(tr.length>1){
+      const a=tr[0], far=tr.reduce((m,p)=>Math.hypot(p[0]-a[0],p[1]-a[1])>Math.hypot(m[0]-a[0],m[1]-a[1])?p:m,a);
+      ctx.save(); ctx.globalAlpha=.95; ctx.strokeStyle=COL.hi; ctx.lineWidth=2.4; ctx.setLineDash([6,4]);
+      ctx.beginPath(); tr.forEach((p,j)=>j?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle=COL.hi; ctx.beginPath(); ctx.arc(a[0],a[1],3.5,0,7); ctx.fill(); ctx.restore();
+      if(Math.hypot(far[0]-a[0],far[1]-a[1])>26)pill2(ctx,`${st.O.lab[st.act]} klizi ⊥ ${L.name} · ordinala`,(a[0]+far[0])/2,(a[1]+far[1])/2,'#b45309');
+    }
+  }
+}
+// Ugao mape: od 24 pogleda odozgo bira onaj u kome su stanice Oko 1-4 najdalje jedna od druge i od predmeta (pamti se po predmetu i lancu).
+function eyeMapView(eyes,EV){
+  const key=[st.O.name,st.S.base,st.S.th,st.S.ps,eyes.join('')].join('|'); if(st.eyeMapV&&st.eyeMapV.key===key)return st.eyeMapV;
+  let best=null;
+  for(let i=0;i<12;i++)for(const pit of [0.38,0.62]){
+    const yaw=-Math.PI+i*Math.PI/6, P=[[0,0],...eyes.map(n=>camScr(EV[n].u,yaw,pit,0))];
+    let d=1e9; for(let a=0;a<P.length;a++)for(let b=a+1;b<P.length;b++)d=Math.min(d,Math.hypot(P[a][0]-P[b][0],P[a][1]-P[b][1]));
+    if(!best||d>best.d+1e-9)best={d,yaw,pit};
+  }
+  return st.eyeMapV={key,yaw:best.yaw,pit:best.pit};
+}
+// Mapa „gde je oko“: predmet u sredini, ravni iza njega, stanice Oko 1-4 na sferi, put oka (narandzasto = okret oko ose) i oko koje gleda kroz svoju stanicu ka predmetu.
+function eyeMap(camDir){
+  const cv=$('cEye'), [w,h]=fit(cv), ctx=cv.getContext('2d'), dpr=window.devicePixelRatio||1, EA=st.eyeAnim, L=EA&&EA.L, S=st.S, fl=flags();
+  const font=(wt,px)=>`${wt} ${px}px Segoe UI,sans-serif`;
+  ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,w,h);
+  const eyes=[1,2,3,4].filter(n=>n<3||fl['n'+n]), EV={}; for(const n of eyes)EV[n]=eyeView(S,n);
+  const V=eyeMapView(eyes,EV), cx=w/2, cy=h/2+6, r=Math.min(w,h)*.3;
+  const pr=v=>{const s=camScr(v,V.yaw,V.pit,0);return [cx+s[0]*r,cy-s[1]*r,s[2]];};
+  ctx.save();
+  ctx.fillStyle='#64748b'; ctx.font=font(600,10); ctx.fillText('gde je oko',5,11);
+  ctx.strokeStyle='#cbd5e1'; ctx.lineWidth=1; ctx.setLineDash([2,3]); ctx.beginPath(); ctx.arc(cx,cy,r,0,7); ctx.stroke(); ctx.setLineDash([]);
+  for(const n of eyes){ // ravan je iza predmeta, oko ispred: ista prava kroz predmet
+    const R=camRows(EV[n].yaw,EV[n].pitch,EV[n].roll), c=mul(EV[n].u,-.55), e1=mul(R[0],.26), e2=mul(R[1],.26);
+    const Q=[add(add(c,e1),e2),add(sub(c,e1),e2),sub(sub(c,e1),e2),sub(add(c,e1),e2)].map(pr);
+    ctx.beginPath(); Q.forEach((p,j)=>j?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])); ctx.closePath();
+    ctx.globalAlpha=.16; ctx.fillStyle=COL['p'+n]; ctx.fill(); ctx.globalAlpha=.7; ctx.strokeStyle=COL['p'+n]; ctx.stroke(); ctx.globalAlpha=1;
+  }
+  ctx.fillStyle=COL.ink; ctx.fillRect(cx-3,cy-3,6,6);
+  if(EA&&EA.legs.length){
+    const cur=EA.legs.indexOf(L);
+    EA.legs.forEach((G,j)=>{
+      if(G.ang<1e-6)return;
+      const done=j<cur||(j===cur&&EA.ph!=='travel')?1:j>cur?0:Math.acos(clamp(dot(G.R0[2],camDir),-1,1))/G.ang;
+      const A=[]; for(let t=0;t<=24;t++)A.push(pr(rotAx(G.R0[2],G.ax,G.ang*t/24)));
+      const col=G.name?COL.hi:'#64748b', nd=Math.round(clamp(done)*24);
+      ctx.strokeStyle=col; ctx.lineWidth=1.8; ctx.setLineDash([3,3]); ctx.beginPath(); A.forEach((p,t)=>t?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])); ctx.stroke();
+      ctx.setLineDash([]); if(nd>0){ctx.lineWidth=2.6; ctx.beginPath(); A.slice(0,nd+1).forEach((p,t)=>t?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])); ctx.stroke();}
+      const a2=A[20],b2=A[24], dx=b2[0]-a2[0], dy=b2[1]-a2[1], Ln=Math.hypot(dx,dy)||1, ux=dx/Ln, uy=dy/Ln;
+      ctx.fillStyle=col; ctx.beginPath(); ctx.moveTo(b2[0],b2[1]); ctx.lineTo(b2[0]-ux*7-uy*3.5,b2[1]-uy*7+ux*3.5); ctx.lineTo(b2[0]-ux*7+uy*3.5,b2[1]-uy*7-ux*3.5); ctx.closePath(); ctx.fill();
+    });
+  }
+  for(const n of eyes){
+    const p=pr(EV[n].u), on=n===st.eye;
+    ctx.fillStyle='#fff'; ctx.strokeStyle=COL['p'+n]; ctx.lineWidth=on?2.4:1.4; ctx.beginPath(); ctx.arc(p[0],p[1],6.5,0,7); ctx.fill(); ctx.stroke();
+    ctx.fillStyle=COL['p'+n]; ctx.font=font(700,10); ctx.textAlign='center'; ctx.fillText(n,p[0],p[1]+3.5); ctx.textAlign='left';
+  }
+  // oko je izvan sfere, na pravcu pogleda: gleda kroz svoju stanicu ka predmetu
+  const pe=pr(mul(camDir,1.42)), ps=pr(camDir), dx=cx-pe[0], dy=cy-pe[1], Ld=Math.hypot(dx,dy)||1, ux=dx/Ld, uy=dy/Ld;
+  ctx.globalAlpha=pe[2]<-.05?.5:1;
+  ctx.strokeStyle=COL.ink; ctx.lineWidth=1.1; ctx.setLineDash([2,2]); ctx.beginPath(); ctx.moveTo(pe[0]+ux*8,pe[1]+uy*8); ctx.lineTo(cx-ux*4,cy-uy*4); ctx.stroke(); ctx.setLineDash([]);
+  ctx.save(); ctx.translate(Ld<4?ps[0]:pe[0],Ld<4?ps[1]-12:pe[1]); ctx.rotate(Math.atan2(uy,ux)+Math.PI/2);
+  ctx.fillStyle='#fff'; ctx.strokeStyle=COL.ink; ctx.lineWidth=1.5;
+  ctx.beginPath(); ctx.moveTo(-8,0); ctx.quadraticCurveTo(0,-7,8,0); ctx.quadraticCurveTo(0,7,-8,0); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle=COL.ink; ctx.beginPath(); ctx.arc(0,0,2.6,0,7); ctx.fill(); ctx.restore();
+  ctx.restore();
 }
 function drawArrow(ctx,a,b,col,w=2.4){
   const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy); if(L<2)return;
@@ -1612,7 +1727,20 @@ function eyeUI(){
   document.querySelectorAll('#gEye button').forEach(b=>{const n=+b.dataset.eye; b.classList.toggle('on',n===e); b.disabled=(n===3&&!fl.n3)||(n===4&&!fl.n4);
     b.title=b.disabled?`Oko ${n} postoji kad uvedeš π${n} (korak „Osa ${n===3?st.S.base+'x3':'3x4'}“)`:['','Pogled odozgo, upravno na π1','Pogled spreda, upravno na π2','Pogled upravno na novu ravan π3','Pogled upravno na novu ravan π4'][n];});
   $('h3d').textContent=e?`3D · Oko ${e} gleda upravno na π${e} · vuci za slobodan pogled`:'3D prostor · vuci mišem, točkić zumira';
-  const N=$('eyeNote'); N.classList.toggle('on',!!e); if(!e){N.innerHTML='';return;}
+  const N=$('eyeNote'), EA=st.eyeAnim;
+  if(EA){
+    // za vreme puta: ko ide kuda, oko koje ose i zasto tacka klizi po ordinali
+    const L=EA.L, nm=v=>v?'Oko '+v:'slobodan pogled', gr=x=>Math.round(Math.abs(x)*180/Math.PI), lab=st.O.lab[st.act];
+    $('h3d').textContent=!L?(EA.f0>0.01?'3D · ravni se vraćaju u prostor':'3D · zum na osnovnu veličinu'):L.name?`3D · ${nm(L.from)} → ${nm(L.to)} · okret 90° oko ${L.name}`:`3D · ${nm(L.from)} → ${nm(L.to)}`;
+    let t;
+    if(!L)t=EA.f0>0.01?'Ravni se prvo vraćaju u prostor, da oko gleda pravi predmet, a ne crtež.':'Pogled se prvo vraća na osnovnu veličinu.';
+    else if(L.name)t=`<b>${nm(L.from)} → ${nm(L.to)}</b>: oko se okreće za <b>90° oko ose ${L.name}</b> (narandžasto). Ta osa leži i u π${L.from} i u π${L.to}, zato miruje, a tačka ${lab} klizi upravno na nju, <b>po ordinali</b>, kao na crtežu.`;
+    else if(EA.ph==='roll')t=`Oko je stiglo ${L.to?'upravno na π'+L.to:'u slobodan pogled'}. Sada se okreće oko pravca gledanja za ${gr(L.roll)}°, ${L.to?'da slika legne kao na crtežu':'da osa z bude uspravna'}.`;
+    else t=`<b>${nm(L.from)} → ${nm(L.to)}</b>: oko ide najkraćim lukom, ${gr(L.ang)}°${L.to?', do položaja upravno na π'+L.to:''}.`;
+    if(EA.legs.length>1)t+=` <span class="note">Skok ${EA.i+1}/${EA.legs.length}: put ide preko ${EA.legs.slice(0,-1).map(l=>'Oka '+l.to).join(' i ')}, redom kao ravni na crtežu.</span>`;
+    N.classList.add('on'); N.innerHTML=t+' <span class="note">Pomera se oko, predmet stoji.</span>'; return;
+  }
+  N.classList.toggle('on',!!e); if(!e){N.innerHTML='';return;}
   const S=st.S, K=S.base, Dp=3-K, n=st.O.lab[st.act], k=coords(S,pts()[st.act]), f2=v=>v.toFixed(2);
   const hl=K===1?'visina z':'dubina y', hv=`<b class="z">${hl} = ${f2(k.h)}</b>`, sv=`<b class="s">d = ${f2(k.s)}</b>`, kraj=K===1?'odozgo':'spreda', dkraj=Dp===1?'odozgo':'spreda';
   let t;
@@ -1713,13 +1841,38 @@ function animateRot3(){
   animR=requestAnimationFrame(tick);
 }
 let animE=null;
+const FREE_VIEW={yaw:-0.6,pitch:0.42,roll:0};
+function stopEye(){cancelAnimationFrame(animE); st.eyeAnim=null;}
+// Oko 1-4: oko putuje po sferi oko predmeta. Izmedju susednih ociju to je okret 90° oko zajednicke ose (1x2, Kx3, 3x4),
+// tacno kao obaranje na crtezu; put preko vise ociju ide redom kroz lanac. Ravni se prvo vrate u prostor, slika se okrece tek posle puta.
 function animateEye(n){
-  cancelAnimationFrame(animE); cancelAnimationFrame(anim);
-  const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)), E=n?eyeView(st.S,n):{yaw:-0.6,pitch:0.42,roll:0};
-  const f0=st.f, y0=st.yaw, p0=st.pitch, r0=st.roll||0, z0=st.zoom, dy=wrap(E.yaw-y0), dr=wrap(E.roll-r0), t0=performance.now(), dur=1100;
-  st.eye=n; st.eyeLock=false;
-  const tick=t=>{const k=ss(clamp((t-t0)/dur)); st.f=f0*(1-k); st.yaw=y0+dy*k; st.pitch=p0+(E.pitch-p0)*k; st.roll=r0+dr*k; st.zoom=z0+(1-z0)*k;
-    if(k>=1){st.eyeLock=!!n; if(!n)st.roll=0;} ui(); if(k<1)animE=requestAnimationFrame(tick);};
+  stopEye(); cancelAnimationFrame(anim);
+  const from=st.eye&&st.eyeAl>0.999?st.eye:0, fl=flags();
+  const legs=eyeRoute(st.S,from,n,camRows(st.yaw,st.pitch,st.roll||0),{3:fl.n3,4:fl.n4},FREE_VIEW);
+  const seg=[], f0=st.f, z0=st.zoom;
+  if(f0>0.01||Math.abs(z0-1)>1e-3)seg.push({ph:'fold',dur:700}); // ravni u prostor i zum 1 pre puta, da trag tacke bude cist
+  legs.forEach((L,i)=>{
+    if(L.ang>1e-6)seg.push({ph:'travel',L,i,dur:600+800*L.ang/HP});
+    if(Math.abs(L.roll)>0.009)seg.push({ph:'roll',L,i,dur:350+550*Math.abs(L.roll)/HP});
+    seg.push({ph:'hold',L,i,dur:i<legs.length-1?450:800});
+  });
+  const T=seg.reduce((s,g)=>s+g.dur,0), t0=performance.now();
+  st.eye=n; st.eyeLock=false; st.eyeAnim={legs,from,to:n,ph:'',L:null,i:0,trail:[],f0};
+  const set=R=>{const C=rowsCam(R); st.yaw=C.yaw; st.pitch=C.pitch; st.roll=C.roll;};
+  const tick=t=>{
+    let el=t-t0, g=seg[0]; for(g of seg){if(el<=g.dur)break; el-=g.dur;}
+    const k=g?clamp(el/g.dur):1, done=t-t0>=T, EA=st.eyeAnim; if(!EA)return;
+    if(g&&g.ph==='fold'){st.f=f0*(1-ss(k)); st.zoom=z0+(1-z0)*ss(k);} else {st.f=0; st.zoom=1;}
+    if(g&&g.L){
+      if(EA.L!==g.L){EA.trail=[];} EA.L=g.L; EA.i=g.i;
+      if(g.ph==='travel')set(g.L.R0.map(r=>rotAx(r,g.L.ax,g.L.ang*ss(k))));
+      else if(g.ph==='roll'){EA.trail=[]; set(g.L.Rm.map((r,j)=>j<2?rotAx(r,g.L.R1[2],g.L.roll*ss(k)):r));}
+      else set(g.L.R1);
+    }
+    EA.ph=g?g.ph:'';
+    if(done){st.f=0; st.zoom=1; st.eyeAnim=null; st.eyeLock=!!n; if(!n){st.yaw=FREE_VIEW.yaw;st.pitch=FREE_VIEW.pitch;st.roll=0;}}
+    ui(); if(!done)animE=requestAnimationFrame(tick);
+  };
   animE=requestAnimationFrame(tick);
 }
 function xfer(){
@@ -1730,6 +1883,7 @@ function xfer(){
 }
 function go(k){
   const n=stepList().length; k=clamp(k,0,n-1); if(k===st.k)return; st.k=k; st.vpl=0; resetQuiz(); st.xf=null;
+  if(st.eyeAnim){stopEye();st.eyeLock=!!st.eye;}
   if(st.eye>=3&&!isRot()&&!flags()['n'+st.eye]){st.eye=0;st.eyeLock=false;}
   if(st.O.name==='r1'&&stepId()==='vid')st.vpl=1;
   if(st.O.name==='r2'&&stepId()==='kontura')st.vpl=1;
@@ -1821,9 +1975,9 @@ $('gEdge').onclick=e=>{const t=e.target.closest('button'); if(!t)return;
   else if(t.dataset.e==='none')setEdge(null);
   else if(t.dataset.e!==undefined)setEdge(+t.dataset.e);};
 $('bRot3').onclick=animateRot3;
-$('bFold').onclick=()=>{cancelAnimationFrame(animE); st.eye=0; st.eyeLock=false; animate(st.f>0.5?0:1);};
+$('bFold').onclick=()=>{stopEye(); st.eye=0; st.eyeLock=false; animate(st.f>0.5?0:1);};
 $('gEye').onclick=e=>{const b=e.target.closest('button[data-eye]'); if(!b||b.disabled)return; const n=+b.dataset.eye; animateEye(st.eye===n?0:n);};
-$('bView').onclick=()=>{cancelAnimationFrame(animE);st.eye=0;st.eyeLock=false;st.roll=0;st.yaw=-0.6;st.pitch=0.42;st.zoom=1;st.box=null;st.cam=null;ui();};
+$('bView').onclick=()=>{stopEye();st.eye=0;st.eyeLock=false;st.roll=0;st.yaw=-0.6;st.pitch=0.42;st.zoom=1;st.box=null;st.cam=null;ui();};
 $('bList').onclick=()=>{st.list=!st.list;ui();};
 $('bQuiz').onclick=()=>{
   if(quizPlane()){const on=!st.quiz.on; resetQuiz(); st.quiz.on=on; st.xf=null; if(on)st.act=0; ui();}
@@ -1861,7 +2015,7 @@ $('bPerp').onclick=()=>{
   const gap=()=>{const [p,q]=[...P.values()];return Math.hypot(p[0]-q[0],p[1]-q[1]);};
   c.onpointerdown=e=>{P.set(e.pointerId,[e.clientX,e.clientY]);try{c.setPointerCapture(e.pointerId);}catch(_){} if(P.size===2)pd=gap(); c.style.cursor='grabbing';};
   c.onpointermove=e=>{const o=P.get(e.pointerId); if(!o)return; P.set(e.pointerId,[e.clientX,e.clientY]);
-    if(P.size===1){if(st.eye){cancelAnimationFrame(animE);st.eye=0;st.eyeLock=false;eyeUI();} st.roll*=.88; st.yaw+=(e.clientX-o[0])*.008; st.pitch=clamp(st.pitch+(e.clientY-o[1])*.008,Math.min(-.3,st.pitch),Math.max(1.5,st.pitch));}
+    if(P.size===1){if(st.eye||st.eyeAnim){stopEye();st.eye=0;st.eyeLock=false;eyeUI();} st.roll*=.88; st.yaw+=(e.clientX-o[0])*.008; st.pitch=clamp(st.pitch+(e.clientY-o[1])*.008,Math.min(-.3,st.pitch),Math.max(1.5,st.pitch));}
     else if(P.size===2){const g=gap(); if(pd>0&&g>0)st.zoom=clamp(st.zoom*g/pd,.4,5); pd=g;}
     draw();};
   c.onpointerup=c.onpointercancel=e=>{P.delete(e.pointerId);pd=0;if(!P.size)c.style.cursor='grab';};
