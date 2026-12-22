@@ -270,6 +270,12 @@ function scene(f,space,flat){
     const [x,y,z]=P, show3=flat||st.k===0||st.quiz;
     if(!flat&&sa>0&&st.k===0&&!st.quiz){ L(P,M.F1(x,y),COL.z,1,[4,4],sa*.6); L(P,M.F2(x,z),COL.y,1,[4,4],sa*.6); L(P,M.F3(y,z),COL.x,1,[4,4],sa*.6); }
     if(flat){ L(M.F1(x,y),M.F2(x,z),COL.g,1,null,.6); L(M.F2(x,z),M.F3(y,z),COL.g,1,null,.6); }
+    // prenos y iz π1 u π3 (korak 1 i provera a‴): A′ vodoravno do uspravne ose, luk oko O, uspravno do visine z
+    if(!st.quiz&&(st.k===0||st.k===4)&&Math.abs(y)>1e-9){
+      L(M.F1(x,y),M.F1(0,y),COL.x,1.3,[3,3],.75);
+      if(flat||(a>1.5&&b>1.5))PLn(arc(t=>[-y*Math.sin(t),0,-y*Math.cos(t)],0,HP),COL.y,1.6,[5,4],.9);
+      if(Math.abs(z)>1e-9)L(M.F3(y,0),M.F3(y,z),COL.z,1.3,[3,3],.75);
+    }
     if(!flat&&sa>0)D(P,n,COL.ink,4.6,sa,true);
     D(M.F1(x,y),show3?n+'′':'',COL.p1,3.4,1,false); D(M.F2(x,z),show3?n+'″':'',COL.p2,3.4,1,false); D(M.F3(y,z),show3?n+'‴':'',COL.p3,3.4,1,false);
   }
@@ -384,7 +390,9 @@ function info(){
     prava:[`Prava a · A(${fp(A)}), B(${fp(B)})`,
       `<p><b>Prodor (trag) prave</b> je tačka u kojoj prava probija ravan projekcije. Prava koja nije paralelna ni sa jednom ravni ima tri prodora: <b class="pr">P₁</b> kroz π1 (H), <b class="pr">P₂</b> kroz π2 (F) i <b class="pr">P₃</b> kroz π3 (P).</p>`+
       `<p>Prodor je i na pravoj i u ravni, pa mu je jedna koordinata nula: P₁ ima <b class="z">z = 0</b>, P₂ <b class="y">y = 0</b>, a P₃ <b class="x">x = 0</b>. Levo je prava u prostoru, a desno njene projekcije a′, a″ i a‴ kroz A i B.</p>`+
-      `<div class="rules"><b>Pravilo sa table:</b> produžimo a′ do ose x → tu je P₂′. Produžimo a″ do ose x → tu je P₁″. Ordinalom prelazimo u drugu projekciju.</div>`],
+      `<div class="rules"><b>Pravilo sa table:</b> produžimo a′ do ose x → tu je P₂′. Produžimo a″ do ose x → tu je P₁″. Ordinalom prelazimo u drugu projekciju.</div>`+
+      `<p><b>Treća projekcija A‴:</b> iz A′ vodoravno do uspravne ose (<b class="y">y = ${fmt(A[1])}</b> ${A[1]>=0?'ispod':'iznad'} O), lukom sa centrom u O na vodoravnu osu levo, pa uspravno do visine A″ (<b class="z">z = ${fmt(A[2])}</b>). Isto za B‴: y = ${fmt(B[1])}, z = ${fmt(B[2])}.</p>`+
+      `<div class="rules"><b>Tri pravila crteža:</b> A′ i A″ su na istoj ordinali (isto x). A″ i A‴ su na istoj visini (isto z), pa je A‴ iznad ose kad je z &gt; 0. Levo od uspravne ose su treće projekcije, A‴ i B‴, a ne A″ i B″.</div>`],
     p1:[`Prodor P₁ kroz π1 (H) · z = 0`, PP[0]?(()=>{const [x,y,z]=PP[0].P;return(
       `<p>Visina <b class="z">z</b> je u A ${fmt(A[2])}, a u B ${fmt(B[2])}. Prava probija π1 tamo gde je z = 0: <b class="pr">P₁(${fp(PP[0].P)})</b>, ${kolko(A[2],A[2]-B[2],PP[0].t)}.</p>`+
       `<p><b>Na crtežu:</b> P₁ nema visinu, pa mu je druga projekcija na osi x. <b>Produži a″ do ose x</b> → P₁″. Iz P₁″ povuci ordinalu ${y>0?'naniže':y<0?'naviše':''} do a′ → P₁′ (rastojanje od ose je <b class="y">y = ${fmt(y)}</b>).</p>`+
