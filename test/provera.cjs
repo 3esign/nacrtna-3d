@@ -96,6 +96,21 @@ for (const [name, z] of Object.entries(ZAD)) {
   }
 }
 {
+  // zakrenuta kocka: ista kocka zakrenuta 30° u π1 oko svoje vertikalne ose; ivice ostaju 2, uglovi pravi
+  const f = 30 * Math.PI / 180, c = Math.cos(f), sn = Math.sin(f), R = ([x, y, z]) => [1 + (x - 1) * c - (y - 1) * sn, 1 + (x - 1) * sn + (y - 1) * c, z];
+  const P = [[0,0,0],[2,0,0],[2,2,0],[0,2,0],[0,0,2],[2,0,2],[2,2,2],[0,2,2]].map(R).map(p => add(p, [1.8, 1.2, .8]));
+  const E = [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+  if (E.some(([i, j]) => Math.abs(Math.hypot(...sub(P[i], P[j])) - 2) > 1e-12)) bad('zakrenuta kocka: ivica nije 2');
+  if (Math.abs(dot(sub(P[1], P[0]), sub(P[3], P[0]))) > 1e-12) bad('zakrenuta kocka: ugao osnove nije prav');
+  if (P.some(p => p.some(v => v < 0))) bad('zakrenuta kocka izlazi iz prvog oktanta');
+  const B = mkHull(P, [[0,3,2,1],[4,5,6,7],[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7]]);
+  for (const base of [1, 2]) {
+    const S = norm(base === 1 ? { base: 1, A: [7, -2.5], th: 75 * Math.PI / 180, B: [0, 6.8], ps: -10 * Math.PI / 180 } : { base: 2, A: [7, 2.5], th: -75 * Math.PI / 180, B: [0, 6.8], ps: -10 * Math.PI / 180 }, P);
+    const C = P.map(p => coords(S, p)); if (C.some(k => k.s <= 0 || k.w <= 0)) bad('zakrenuta kocka: osa sece telo (lanac ' + base + ')');
+    for (const pl of [3, 4]) { const r = E.map((_, m) => edgeRule(B, P, E, S, pl, m)); if (!r.some(x => x.kind === 'hid') || !r.some(x => x.contour)) bad('zakrenuta kocka: u π' + pl + ' mora imati konturu i zaklonjenu ivicu (lanac ' + base + ')'); }
+  }
+}
+{
   const z = ZAD.z1, r = edgeRuns(z.body, z.V[7], z.V[17], [0, 0, 1]), r2 = edgeRuns(z.body, z.V[3], z.V[13], [0, 0, 1]);
   if (!(r.length === 1 && r[0][2] === true)) bad('kontrola Z1: ivica otvora 7-17 treba da je zaklonjena odozgo');
   if (!(r2.length === 1 && r2[0][2] === false)) bad('kontrola Z1: sleme 3-13 treba da je vidljivo odozgo');
@@ -205,6 +220,82 @@ for (const [name, z] of Object.entries(ZAD)) {
     if (plId === 2 && (cv.hiddenTh(-HP) || !cv.hiddenTh(HP))) bad('R2 π2: pogresna vidljivost luka elipse (B″ treba vidljivo, D″ zaklonjeno)');
   }
   console.log('6) R2 "Kupa na β(12;7;7)": r=3.5 dodiruje t1/t2, rotacija SP (h=8), trougao u π3 i tangente/vidljivost elipsi u redu');
+}
+
+// 7) tacke.html: tri projekcije tacke i obaranje π1 (oko x) i π3 (oko z) u ravan crteza
+{
+  const th = fs.readFileSync(path.join(__dirname, '..', 'tacke.html'), 'utf8');
+  const T = new Function(th.split('//TACKE-BEGIN')[1].split('//TACKE-END')[0] + '; return {ang,maps,draw2,kvadrant};')();
+  let m = { rigid: 0, flat: 0, axis: 0, draw: 0, arc: 0 };
+  for (let i = 0; i < 3000; i++) {
+    const p = [rnd(-9, 9), rnd(-9, 9), rnd(-9, 9)], [x, y, z] = p, a = rnd(0, HP), b = rnd(0, HP);
+    const M = T.maps(a, b), P1 = M.F1(x, y), P3 = M.F3(y, z), M0 = T.maps(0, 0);
+    // pre obaranja: projekcije su prave ortogonalne projekcije tacke na z=0, y=0, x=0
+    const ok0 = [[M0.F1(x, y), [x, y, 0]], [M0.F2(x, z), [x, 0, z]], [M0.F3(y, z), [0, y, z]]];
+    for (const [u, v] of ok0) m.axis = Math.max(m.axis, Math.hypot(...sub(u, v)));
+    // obaranje je kruto: rastojanja od ose obaranja i od O se cuvaju, tacke na osi miruju
+    m.rigid = Math.max(m.rigid, Math.abs(Math.hypot(P1[1], P1[2]) - Math.abs(y)), Math.abs(P1[0] - x), Math.abs(Math.hypot(P3[0], P3[1]) - Math.abs(y)), Math.abs(P3[2] - z));
+    m.axis = Math.max(m.axis, Math.hypot(...sub(M.F1(x, 0), [x, 0, 0])), Math.hypot(...sub(M.F3(0, z), [0, 0, z])));
+    // posle obaranja sve lezi u π2 (y=0) i poklapa se sa crtezom
+    const F = T.maps(HP, HP), d = T.draw2(p), q1 = F.F1(x, y), q2 = F.F2(x, z), q3 = F.F3(y, z);
+    m.flat = Math.max(m.flat, ...[q1, q2, q3, F.F1(0, y), F.F3(y, 0)].map(q => Math.abs(q[1])));
+    m.draw = Math.max(m.draw, Math.hypot(q1[0] - d.p1[0], q1[2] - d.p1[1]), Math.hypot(q2[0] - d.p2[0], q2[2] - d.p2[1]), Math.hypot(q3[0] - d.p3[0], q3[2] - d.p3[1]));
+    // ordinale: ′ i ″ na istoj vertikali (isto x), ″ i ‴ na istoj vodoravnoj (isto z); Y1 i Y3 na istom krugu oko O
+    m.draw = Math.max(m.draw, Math.abs(d.p1[0] - d.p2[0]), Math.abs(d.p2[1] - d.p3[1]));
+    m.arc = Math.max(m.arc, Math.abs(Math.hypot(...d.Y1) - Math.hypot(...d.Y3)), Math.abs(d.Y1[1] - d.p1[1]), Math.abs(d.Y3[0] - d.p3[0]));
+    const ab = T.ang(1); if (Math.abs(ab.a - HP) > 1e-12 || Math.abs(ab.b - HP) > 1e-12) bad('tacke: obaranje do kraja nije 90°');
+  }
+  if (Object.values(m).some(v => v > 1e-9)) bad('tacke: odstupanje ' + JSON.stringify(m));
+  // znakovi kao na tabli: y>0 → ′ ispod ose x i ‴ levo od ose z; z<0 → ″ ispod ose x
+  const d = T.draw2([2, 3, -4]); if (!(d.p1[1] < 0 && d.p3[0] < 0 && d.p2[1] < 0 && d.p1[0] > 0)) bad('tacke: pogresna strana projekcija');
+  const kv = [[1, 1, 1, 'I'], [1, -1, 1, 'II'], [1, -1, -1, 'III'], [1, 1, -1, 'IV']];
+  for (const [x, y, z, k] of kv) if (T.kvadrant([x, y, z]) !== k) bad('tacke: kvadrant ' + k);
+  // tacka D(2; −4; 6) sa table: D′ iznad ose x (4), D″ na visini 6, D‴ desno od ose z (4)
+  const D = T.draw2([2, -4, 6]); if (D.p1.join() !== '2,4' || D.p2.join() !== '2,6' || D.p3.join() !== '4,6') bad('tacke: D sa table');
+  console.log('7) tacke.html: 3000 tacaka, obaranje π1/π3 kruto, crtez = oborene projekcije, ordinale i luk Y1-Y3 u redu ' + JSON.stringify(m));
+}
+
+// 8) prodor.html: prodori prave kroz π1 (z=0), π2 (y=0), π3 (x=0), polozaj na crtezu i kvadranti
+{
+  const th = fs.readFileSync(path.join(__dirname, '..', 'prodor.html'), 'utf8');
+  const T = new Function(th.split('//PRODOR-BEGIN')[1].split('//PRODOR-END')[0] + '; return {prodori,kvadranti,crtezProdora,clipT,draw2};')();
+  let m = { naPravoj: 0, uRavni: 0, osa: 0, red: 0 };
+  const near0 = v => Math.abs(v) < 1e-9;
+  for (let i = 0; i < 5000; i++) {
+    const A = [rnd(-9, 9), rnd(-9, 9), rnd(-9, 9)], B = [rnd(-9, 9), rnd(-9, 9), rnd(-9, 9)], d = sub(B, A);
+    const PP = T.prodori(A, B), C = T.crtezProdora(A, B);
+    PP.forEach((p, i) => {
+      if (!p) { bad('prodor: nedostaje P' + (i + 1)); return; }
+      // prodor je na pravoj AB i u svojoj ravni
+      const Q = [A[0] + p.t * d[0], A[1] + p.t * d[1], A[2] + p.t * d[2]];
+      m.naPravoj = Math.max(m.naPravoj, Math.hypot(...sub(Q, p.P)) / Math.max(1, Math.hypot(...p.P)));
+      m.uRavni = Math.max(m.uRavni, Math.abs(p.P[[2, 1, 0][i]]));
+    });
+    // na crtezu: P1″ i P2′ na osi x, P3′ i P3″ na uspravnoj osi, P1‴ na vodoravnoj, P2‴ na uspravnoj; dijagonala = sam prodor
+    m.osa = Math.max(m.osa, Math.abs(C['1_2'][1]), Math.abs(C['2_1'][1]), Math.abs(C['3_1'][0]), Math.abs(C['3_2'][0]), Math.abs(C['1_3'][1]), Math.abs(C['2_3'][0]));
+    // P1″ lezi na a″ (prava kroz A″, B″), P2′ na a′; ordinala: P1′ i P1″ isto x, P2′ i P2″ isto x
+    const dA = T.draw2(A), dB = T.draw2(B), col = (p, q, r) => Math.abs((q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])) / Math.max(1, Math.hypot(q[0] - p[0], q[1] - p[1]));
+    m.red = Math.max(m.red, col(dA.p2, dB.p2, C['1_2']) / 50, col(dA.p1, dB.p1, C['2_1']) / 50, col(dA.p1, dB.p1, C['3_1']) / 50, col(dA.p2, dB.p2, C['3_2']) / 50,
+      col(dA.p3, dB.p3, C['1_3']) / 50, col(dA.p3, dB.p3, C['2_3']) / 50, Math.abs(C['1_1'][0] - C['1_2'][0]), Math.abs(C['2_1'][0] - C['2_2'][0]));
+    // kvadranti: granice su tacno prodori kroz π1 i π2, susedni delovi razliciti
+    const KV = T.kvadranti(A, B);
+    for (let j = 1; j < KV.length; j++) {
+      if (KV[j].k === KV[j - 1].k) bad('prodor: isti kvadrant sa obe strane granice');
+      if (!PP.slice(0, 2).some(p => Math.abs(p.t - KV[j].t0) < 1e-9)) bad('prodor: granica kvadranta nije P1 ni P2');
+    }
+  }
+  if (Object.values(m).some(v => v > 1e-6)) bad('prodor: odstupanje ' + JSON.stringify(m));
+  // prava sa table: A(2; 5; 8), B(7; 2; 1)
+  const PT = T.prodori([2, 5, 8], [7, 2, 1]).map(p => p.P.map(v => Math.round(v * 1000) / 1000).join(';'));
+  const ocek = ['7.714;1.571;0', '10.333;0;-3.667', '0;6.2;10.8'];
+  if (PT.join('|') !== ocek.join('|')) bad('prodor: tabla ' + PT.join('|'));
+  const KT = T.kvadranti([2, 5, 8], [7, 2, 1]).map(s => s.k).join(',');
+  if (KT !== 'I,IV,III') bad('prodor: kvadranti table ' + KT);
+  // paralelna prava: nema prodora kroz tu ravan
+  const par = T.prodori([1, 2, 3], [4, 5, 3]); if (par[0] !== null || !par[1] || !par[2]) bad('prodor: paralelna sa π1');
+  // isecanje na kvadrat crteza
+  const ct = T.clipT([0, 0, 0], [1, 0, 0], [0, 1], 5); if (!ct || Math.abs(ct[0] + 5) > 1e-12 || Math.abs(ct[1] - 5) > 1e-12) bad('prodor: clipT');
+  console.log('8) prodor.html: 5000 pravih, prodori na pravoj i u ravni, ose i ordinale na crtezu, kvadranti; tabla P1(' + PT[0] + ') P2(' + PT[1] + ') P3(' + PT[2] + ') ' + KT + ' ' + JSON.stringify(m));
 }
 
 console.log(fail ? `PADA (${fail})` : 'PROLAZI'); process.exit(fail ? 1 : 0);

@@ -113,12 +113,14 @@
 <header>
   <h1 id="hMain">Transformacija — 3D i crtež uporedo</h1>
   <div class="grp" id="gSec"><a href="zadaci.html" class="svi">Svi zadaci</a><span>Oblast</span>
+    <a href="tacke.html">Tačke · π1 π2 π3</a>
+    <a href="prodor.html">Prodori prave</a>
     <button class="sec" data-sec="tr">Transformacija</button>
     <button class="sec" data-sec="rot">Rotacija · 1→5</button>
     <a href="vezba-5.html">Presek · Vežba 5</a>
   </div>
   <div class="grp" id="gObj"><span>Osnove</span>
-    <button data-obj="tacka">Tačka</button><button data-obj="duz">Duž</button><button data-obj="kocka">Kocka</button><button data-obj="piramida">Piramida</button>
+    <button data-obj="tacka">Tačka</button><button data-obj="duz">Duž</button><button data-obj="kocka">Kocka</button><button data-obj="kocka_z">Zakrenuta kocka</button><button data-obj="piramida">Piramida</button>
     <span style="margin-left:10px">Zadaci</span><span id="gZad" class="grp"></span></div>
   <div class="grp" id="gObjR" style="display:none"><span>Od lakšeg</span>
     <button data-obj="rot_tacka">1 · Tačka</button>
@@ -561,6 +563,11 @@ const SIMPLE={
   kocka:{ime:'Kocka',pts:[[0,0,0],[2,0,0],[2,2,0],[0,2,0],[0,0,2],[2,0,2],[2,2,2],[0,2,2]],
          edges:[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]],
          hull:[[0,3,2,1],[4,5,6,7],[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7]],def:[1.8,1,0.8]},
+  // ista kocka 2x2x2, zakrenuta u π1 za 30° oko svoje vertikalne ose: π3 i π4 vise nisu poravnate sa stranama
+  kocka_z:(()=>{const f=30*Math.PI/180,c=Math.cos(f),s=Math.sin(f),R=([x,y,z])=>[1+(x-1)*c-(y-1)*s,1+(x-1)*s+(y-1)*c,z];
+    return {ime:'Zakrenuta kocka',pts:[[0,0,0],[2,0,0],[2,2,0],[0,2,0],[0,0,2],[2,0,2],[2,2,2],[0,2,2]].map(R),
+      edges:[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]],
+      hull:[[0,3,2,1],[4,5,6,7],[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7]],def:[1.8,1.2,0.8]};})(),
   piramida:{ime:'Piramida',pts:[[0,0,0],[2,0,0],[2,2,0],[0,2,0],[1,1,2.4]],edges:[[0,1],[1,2],[2,3],[3,0],[0,4],[1,4],[2,4],[3,4]],
             hull:[[0,3,2,1],[0,1,4],[1,2,4],[2,3,4],[3,0,4]],def:[1.8,1,0.8]}
 };
@@ -731,6 +738,13 @@ function buildScene(a,b,c,space,fl,V,camV){
       if(fl.only4||(hid(4,i)&&i===st.act))L('L0',G,F.pi4(k.r,X.smax+.7),i===st.act?COL.p4:COL.g,i===st.act?1.6:1,[2,4],i===st.act?1:.45);
     }
     if(fl.pt4&&!hid(4,i)&&show)L(lay,p4[i],G,on?COL.s:COL.g,w,null,al);
+    if(on&&!vp&&!st.quiz.on&&space>0){
+      // paralela 3D: isto rastojanje ispisano u prostoru (projektor), u ravni koja ispada i u novoj ravni
+      const mid=(p,q)=>lerp3(p,q,.5), tz=(kept===1?'z = ':'y = ')+k.h.toFixed(2), ts='d = '+k.s.toFixed(2), sa=space;
+      const tx=(p,t,col,dx)=>sc.texts.push({p,t,col,dx,dy:4,al:sa});
+      if(fl.pt3&&!fl.n4){tx(mid(P[i],pk[i]),tz,COL.z,7); tx(mid(pd[i],foot),tz,COL.z,-46); tx(mid(p3[i],Ff),tz,COL.z,7);}
+      if(fl.pt4){tx(mid(P[i],p3[i]),ts,COL.s,7); tx(mid(pk[i],Ff),ts,COL.s,-46); tx(mid(p4[i],G),ts,COL.s,7);}
+    }
     if(space>0){
       const sa=space*(on?1:.22);
       if(show){
@@ -1187,7 +1201,7 @@ function render(cv,sc,proj,o){
     out.push({x:p[0],y:p[1],nums:g.nums});
   }
   ctx.globalAlpha=1; ctx.font='600 13px Segoe UI,sans-serif';
-  for(const t of sc.texts){const p=proj(t.p); txt(t.t,p[0]+t.dx-(t.dx<0?22:0),p[1]+t.dy,t.col);}
+  for(const t of sc.texts){const p=proj(t.p); ctx.globalAlpha=t.al??1; txt(t.t,p[0]+t.dx-(t.dx<0?22:0),p[1]+t.dy,t.col);}
   const segs=o.quads?[]:sc.segs2.map(s=>({a:proj(s.pa),b:proj(s.pb),pl:s.pl,eIdx:s.eIdx}));
   return {dots:out,segs};
 }
