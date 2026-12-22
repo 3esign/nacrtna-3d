@@ -409,19 +409,24 @@ function rowsCam(R){
 const rotAx=(v,a,t)=>{const c=Math.cos(t),s=Math.sin(t),k=cross(a,v),d=dot(a,v);return [0,1,2].map(i=>v[i]*c+k[i]*s+a[i]*d*(1-c));};
 // Put oka od okvira R0 (oko `from`, 0 = slobodan pogled) do oka `to` (0 = slobodan pogled `free`).
 // Susedna oka u lancu [Dp, K, 3, 4] gledaju upravno na dve upravne ravni: skok je okret za tacno 90° oko njihove
-// zajednicke ose (1x2, Kx3, 3x4), a slika posle okreta je vec okrenuta kao na crtezu. Ostali putevi: najkraci luk, pa okret slike.
+// zajednicke ose (1x2, Kx3, 3x4), a slika posle okreta je vec okrenuta kao na crtezu.
+// Oka koja istu ravan P vide kao pravu (π{3-K} i π3 vide πK; πK i π4 vide π3) ne idu zaobilazno preko treceg oka:
+// oko obilazi oko normale P, najkracim lukom; P ostaje prava, a rastojanje tacke od P (ono sto se prenosi) ostaje isto. Zatim okret slike.
+// Jedini par bez zajednicke ravni (π{3-K} i π4) ide u dva dela, preko Oka 3 ili Oka K, kraci ukupni ugao.
 function eyeRoute(S,from,to,R0,has,free){
-  const K=S.base, chain=[3-K,K,3,4].filter(n=>n<3||has[n]), ia=chain.indexOf(from), ib=chain.indexOf(to), stops=[];
-  if(from&&to&&ia>=0&&ib>=0&&ia!==ib){const s=ia<ib?1:-1;for(let i=ia+s;;i+=s){stops.push(chain[i]);if(i===ib)break;}}
-  else stops.push(to);
-  const axName=(a,b)=>{const p=[a,b].sort().join('');return p==='12'?'1x2':p===[K,3].sort().join('')?K+'x3':p==='34'?'3x4':null;};
+  const K=S.base, Dp=3-K, chain=[Dp,K,3,4].filter(n=>n<3||has[n]), ia=chain.indexOf(from), ib=chain.indexOf(to);
+  const pair=(a,b)=>[a,b].sort().join(''), U=n=>unit(viewMeta(S,n).v), A=(a,b)=>Math.acos(Math.max(-1,Math.min(1,dot(U(a),U(b)))));
+  const common=(a,b)=>pair(a,b)===pair(Dp,3)?K:pair(a,b)===pair(K,4)?3:0;
+  let stops=[to];
+  if(from&&to&&ia>=0&&ib>=0&&Math.abs(ia-ib)===3)stops=A(from,3)+A(3,to)<=A(from,K)+A(K,to)+1e-9?[3,to]:[K,to];
+  const axName=(a,b)=>{const p=pair(a,b);return p==='12'?'1x2':p===pair(K,3)?K+'x3':p==='34'?'3x4':null;};
   const legs=[]; let R=R0, prev=from;
   for(const n of stops){
-    const E=n?eyeView(S,n):free, R1=camRows(E.yaw,E.pitch,E.roll);
+    const E=n?eyeView(S,n):free, R1=camRows(E.yaw,E.pitch,E.roll), pl=prev&&n?common(prev,n):0;
     const c=cross(R[2],R1[2]), sn=Math.hypot(...c), cs=dot(R[2],R1[2]), ang=Math.atan2(sn,cs);
     const ax=sn>1e-9?mul(c,1/sn):R[1].slice(), Rm=R.map(r=>rotAx(r,ax,ang));
     const roll=Math.atan2(dot(cross(Rm[0],R1[0]),R1[2]),dot(Rm[0],R1[0]));
-    legs.push({from:prev,to:n,R0:R,Rm,R1,ax,ang,roll,name:prev&&n?axName(prev,n):null});
+    legs.push({from:prev,to:n,R0:R,Rm,R1,ax,ang,roll,name:prev&&n&&!pl?axName(prev,n):null,pl});
     R=R1; prev=n;
   }
   return legs;
@@ -1350,7 +1355,7 @@ function draw(){
 // i mala mapa „gde je oko“: isti predmet i ravni iz stalnog ugla, oko na sferi, stanice Oko 1-4 i put u boji ose.
 function eyeTrail(ctx,proj){
   const EA=st.eyeAnim, L=EA&&EA.L;
-  if(L&&L.name&&(EA.ph==='travel'||EA.ph==='hold')){
+  if(L&&(L.name||L.pl)&&(EA.ph==='travel'||EA.ph==='hold')){
     const q=proj(pts()[st.act]); if(EA.ph==='travel')EA.trail.push([q[0],q[1]]);
     const tr=EA.trail;
     if(tr.length>1){
@@ -1358,7 +1363,7 @@ function eyeTrail(ctx,proj){
       ctx.save(); ctx.globalAlpha=.95; ctx.strokeStyle=COL.hi; ctx.lineWidth=2.4; ctx.setLineDash([6,4]);
       ctx.beginPath(); tr.forEach((p,j)=>j?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])); ctx.stroke(); ctx.setLineDash([]);
       ctx.fillStyle=COL.hi; ctx.beginPath(); ctx.arc(a[0],a[1],3.5,0,7); ctx.fill(); ctx.restore();
-      if(Math.hypot(far[0]-a[0],far[1]-a[1])>26)pill2(ctx,`${st.O.lab[st.act]} klizi ⊥ ${L.name} · ordinala`,(a[0]+far[0])/2,(a[1]+far[1])/2,'#b45309');
+      if(Math.hypot(far[0]-a[0],far[1]-a[1])>26)pill2(ctx,L.name?`${st.O.lab[st.act]} klizi ⊥ ${L.name} · ordinala`:`${st.O.lab[st.act]} klizi uz π${L.pl} · ${L.pl===3?'d':st.S.base===1?'z':'y'} isto`,(a[0]+far[0])/2,(a[1]+far[1])/2,'#b45309');
     }
   }
 }
@@ -1397,7 +1402,7 @@ function eyeMap(camDir){
       if(G.ang<1e-6)return;
       const done=j<cur||(j===cur&&EA.ph!=='travel')?1:j>cur?0:Math.acos(clamp(dot(G.R0[2],camDir),-1,1))/G.ang;
       const A=[]; for(let t=0;t<=24;t++)A.push(pr(rotAx(G.R0[2],G.ax,G.ang*t/24)));
-      const col=G.name?COL.hi:'#64748b', nd=Math.round(clamp(done)*24);
+      const col=G.name||G.pl?COL.hi:'#64748b', nd=Math.round(clamp(done)*24);
       ctx.strokeStyle=col; ctx.lineWidth=1.8; ctx.setLineDash([3,3]); ctx.beginPath(); A.forEach((p,t)=>t?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])); ctx.stroke();
       ctx.setLineDash([]); if(nd>0){ctx.lineWidth=2.6; ctx.beginPath(); A.slice(0,nd+1).forEach((p,t)=>t?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])); ctx.stroke();}
       const a2=A[20],b2=A[24], dx=b2[0]-a2[0], dy=b2[1]-a2[1], Ln=Math.hypot(dx,dy)||1, ux=dx/Ln, uy=dy/Ln;
@@ -1731,13 +1736,15 @@ function eyeUI(){
   if(EA){
     // za vreme puta: ko ide kuda, oko koje ose i zasto tacka klizi po ordinali
     const L=EA.L, nm=v=>v?'Oko '+v:'slobodan pogled', gr=x=>Math.round(Math.abs(x)*180/Math.PI), lab=st.O.lab[st.act];
-    $('h3d').textContent=!L?(EA.f0>0.01?'3D · ravni se vraćaju u prostor':'3D · zum na osnovnu veličinu'):L.name?`3D · ${nm(L.from)} → ${nm(L.to)} · okret 90° oko ${L.name}`:`3D · ${nm(L.from)} → ${nm(L.to)}`;
+    $('h3d').textContent=!L?(EA.f0>0.01?'3D · ravni se vraćaju u prostor':'3D · zum na osnovnu veličinu'):L.name?`3D · ${nm(L.from)} → ${nm(L.to)} · okret 90° oko ${L.name}`:L.pl&&EA.ph!=='roll'?`3D · ${nm(L.from)} → ${nm(L.to)} · obilazak oko π${L.pl}, π${L.pl} ostaje prava`:`3D · ${nm(L.from)} → ${nm(L.to)}`;
     let t;
     if(!L)t=EA.f0>0.01?'Ravni se prvo vraćaju u prostor, da oko gleda pravi predmet, a ne crtež.':'Pogled se prvo vraća na osnovnu veličinu.';
     else if(L.name)t=`<b>${nm(L.from)} → ${nm(L.to)}</b>: oko se okreće za <b>90° oko ose ${L.name}</b> (narandžasto). Ta osa leži i u π${L.from} i u π${L.to}, zato miruje, a tačka ${lab} klizi upravno na nju, <b>po ordinali</b>, kao na crtežu.`;
+    else if(L.pl&&EA.ph!=='roll'){const K=st.S.base, k=coords(st.S,pts()[st.act]), w=L.pl===3?`rastojanje d = ${k.s.toFixed(2)}`:`${K===1?'visina z':'dubina y'} = ${k.h.toFixed(2)}`;
+      t=`<b>${nm(L.from)} → ${nm(L.to)}</b>: oba oka vide <b>π${L.pl} kao pravu</b>, pa oko ne ide preko drugog oka, nego <b>obilazi oko π${L.pl}</b>, ${gr(L.ang)}° oko njene normale. Za sve vreme puta π${L.pl} ostaje prava, a tačka ${lab} klizi uz nju na istom rastojanju: <b class="z">${w}</b>. Baš to rastojanje se prenosi iz π${L.from} u π${L.to}.`;}
     else if(EA.ph==='roll')t=`Oko je stiglo ${L.to?'upravno na π'+L.to:'u slobodan pogled'}. Sada se okreće oko pravca gledanja za ${gr(L.roll)}°, ${L.to?'da slika legne kao na crtežu':'da osa z bude uspravna'}.`;
     else t=`<b>${nm(L.from)} → ${nm(L.to)}</b>: oko ide najkraćim lukom, ${gr(L.ang)}°${L.to?', do položaja upravno na π'+L.to:''}.`;
-    if(EA.legs.length>1)t+=` <span class="note">Skok ${EA.i+1}/${EA.legs.length}: put ide preko ${EA.legs.slice(0,-1).map(l=>'Oka '+l.to).join(' i ')}, redom kao ravni na crtežu.</span>`;
+    if(EA.legs.length>1)t+=` <span class="note">Deo ${EA.i+1}/${EA.legs.length}: Oko ${EA.from} i Oko ${EA.to} nemaju zajedničku ravan koju obe vide kao pravu, pa put ide preko ${EA.legs.slice(0,-1).map(l=>'Oka '+l.to).join(' i ')}.</span>`;
     N.classList.add('on'); N.innerHTML=t+' <span class="note">Pomera se oko, predmet stoji.</span>'; return;
   }
   N.classList.toggle('on',!!e); if(!e){N.innerHTML='';return;}
@@ -1844,7 +1851,7 @@ let animE=null;
 const FREE_VIEW={yaw:-0.6,pitch:0.42,roll:0};
 function stopEye(){cancelAnimationFrame(animE); st.eyeAnim=null;}
 // Oko 1-4: oko putuje po sferi oko predmeta. Izmedju susednih ociju to je okret 90° oko zajednicke ose (1x2, Kx3, 3x4),
-// tacno kao obaranje na crtezu; put preko vise ociju ide redom kroz lanac. Ravni se prvo vrate u prostor, slika se okrece tek posle puta.
+// tacno kao obaranje na crtezu; oka koja istu ravan vide kao pravu obilaze oko njene normale; jedino π{3-K} <-> π4 ide preko jos jednog oka. Ravni se prvo vrate u prostor, slika se okrece tek posle puta.
 function animateEye(n){
   stopEye(); cancelAnimationFrame(anim);
   const from=st.eye&&st.eyeAl>0.999?st.eye:0, fl=flags();

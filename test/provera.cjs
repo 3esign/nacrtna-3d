@@ -324,9 +324,10 @@ for (const [name, z] of Object.entries(ZAD)) {
 }
 
 // 10) Put oka: susedna oka = okret 90° oko zajednicke ose (1x2, Kx3, 3x4) bez dodatnog okreta slike; tacka na ekranu klizi upravno na osu (po ordinali)
+//     Oka sa zajednickom ravni P (π{3-K}-π3 dele πK, πK-π4 dele π3) = najkraci luk oko normale P, bez zaobilaska; P je za sve vreme prava, rastojanje od P stoji
 {
-  const { eyeView, camScr, camRows, rowsCam, rotAx, eyeRoute } = new Function(blk('MATH') + '; return {eyeView,camScr,camRows,rowsCam,rotAx,eyeRoute};')();
-  const m = { okvir: 0, ugao: 0, okret: 0, kraj: 0, osa: 0, ordinala: 0, ime: 0, putevi: 0 }, N = 1500;
+  const { eyeView, camScr, camRows, rowsCam, rotAx, eyeRoute, viewMeta } = new Function(blk('MATH') + '; return {eyeView,camScr,camRows,rowsCam,rotAx,eyeRoute,viewMeta};')();
+  const m = { okvir: 0, ugao: 0, okret: 0, kraj: 0, osa: 0, ordinala: 0, ime: 0, putevi: 0, obilazak: 0, ravan: 0, prava: 0, zaobilazno: 0 }, N = 1500;
   const dif = (A, B) => Math.max(...A.map((r, i) => Math.max(...r.map((x, j) => Math.abs(x - B[i][j])))));
   for (let i = 0; i < N; i++) {
     const y = rnd(-4, 4), p = i % 5 === 0 ? (i % 10 ? HP : -HP) : rnd(-HP, HP), r = rnd(-4, 4), R = camRows(y, p, r), C = rowsCam(R);
@@ -341,11 +342,28 @@ for (const [name, z] of Object.entries(ZAD)) {
       if (a === b) continue;
       const Ea = a ? eyeView(S, a) : free, legs = eyeRoute(S, a, b, camRows(Ea.yaw, Ea.pitch, Ea.roll), has, free); m.putevi++;
       const chain = [3 - base, base, 3, 4];
-      if (a && b && legs.length !== Math.abs(chain.indexOf(a) - chain.indexOf(b))) m.ime++;
+      const U = n => unit(viewMeta(S, n).v), Ang = (p, q) => Math.acos(Math.max(-1, Math.min(1, dot(U(p), U(q)))));
+      const di = Math.abs(chain.indexOf(a) - chain.indexOf(b)), K = base, Dp = 3 - base, pr = [a, b].sort().join('');
+      const P = pr === [Dp, 3].sort().join('') ? K : pr === [K, 4].sort().join('') ? 3 : 0;
+      if (a && b && legs.length !== (di === 3 ? 2 : 1)) m.ime++;
+      if (a && b && di === 1 && legs[0].pl) m.ime++;
+      if (a && b && P && (legs[0].pl !== P || Math.abs(legs[0].ang - Ang(a, b)) > 1e-9)) m.zaobilazno++;
+      if (a && b && di === 3) { const t = legs.reduce((s, L) => s + L.ang, 0); m.zaobilazno = Math.max(m.zaobilazno, t - Math.min(Ang(a, 3) + Ang(3, b), Ang(a, K) + Ang(K, b)) > 1e-9 ? 1 : 0); }
       for (const L of legs) {
         const Rend = L.Rm.map((row, j) => j < 2 ? rotAx(row, L.R1[2], L.roll) : row);
         m.kraj = Math.max(m.kraj, dif(Rend, L.R1));
         if (!L.from || !L.to) continue;
+        if (L.pl) {
+          const nP = U(L.pl); m.obilazak++;
+          m.ravan = Math.max(m.ravan, Math.hypot(...cross(L.ax, nP)));
+          for (const t of [0.2, 0.5, 0.9]) { const R = L.R0.map(row => rotAx(row, L.ax, L.ang * t)); m.prava = Math.max(m.prava, Math.abs(dot(R[2], nP))); }
+          const P = [rnd(0, 5), rnd(0, 5), rnd(0, 5)], a0 = dot(P, L.ax);
+          for (const t of [0.2, 0.5, 0.9]) {
+            const R = L.R0.map(row => rotAx(row, L.ax, L.ang * t)), sp = [dot(R[0], P), dot(R[1], P)], sa = [dot(R[0], L.ax), dot(R[1], L.ax)];
+            m.ordinala = Math.max(m.ordinala, Math.abs(sp[0] * sa[0] + sp[1] * sa[1] - a0), Math.abs(Math.hypot(...sa) - 1));
+          }
+          continue;
+        }
         if (!L.name) { m.ime++; continue; }
         m.ugao = Math.max(m.ugao, Math.abs(L.ang - HP)); m.okret = Math.max(m.okret, Math.abs(L.roll));
         m.osa = Math.max(m.osa, Math.hypot(...cross(L.ax, dirOf[L.name])));
@@ -357,8 +375,8 @@ for (const [name, z] of Object.entries(ZAD)) {
       }
     }
   }
-  if (m.okvir > 1e-9 || m.ugao > 1e-9 || m.okret > 1e-9 || m.kraj > 1e-9 || m.osa > 1e-9 || m.ordinala > 1e-9 || m.ime) bad('put oka: ' + JSON.stringify(m));
-  console.log('10) Put oka: ' + m.putevi + ' puteva; susedna oka = 90° oko zajednicke ose, bez okreta slike; tacka klizi po ordinali ' + JSON.stringify(m));
+  if (m.okvir > 1e-9 || m.ugao > 1e-9 || m.okret > 1e-9 || m.kraj > 1e-9 || m.osa > 1e-9 || m.ordinala > 1e-9 || m.ime || m.ravan > 1e-9 || m.prava > 1e-9 || m.zaobilazno || !m.obilazak) bad('put oka: ' + JSON.stringify(m));
+  console.log('10) Put oka: ' + m.putevi + ' puteva; susedna oka = 90° oko zajednicke ose, bez okreta slike; tacka klizi po ordinali; oka sa zajednickom ravni obilaze oko njene normale (ravan ostaje prava), bez zaobilaska ' + JSON.stringify(m));
 }
 
 console.log(fail ? `PADA (${fail})` : 'PROLAZI'); process.exit(fail ? 1 : 0);
