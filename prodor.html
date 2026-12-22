@@ -52,6 +52,17 @@
   .sg td.d{background:#fdf2f8;color:var(--pr);font-weight:700}
   .sg td.n{color:#94a3b8}
   .rules{margin:6px 0;padding:6px 10px;background:#f8fafc;border:1px solid var(--line);border-left:3px solid var(--pr);border-radius:7px;font-size:12.8px;line-height:1.4}
+  .redom{margin:8px 0 6px;padding:8px 10px;border:1px solid #fde68a;background:#fffdf5;border-radius:8px}
+  .redom .rh{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px}
+  .redom .rh b{font-size:13.5px;margin-right:auto}
+  .redom .rh button{padding:3px 10px;font-size:12.8px}
+  .redom ol{margin:0;padding-left:24px}
+  .redom li{padding:4px 6px;border-radius:6px;cursor:pointer;margin:1px 0}
+  .redom li:hover{background:#fef3c7}
+  .redom li.cur{background:#fde68a;font-weight:500}
+  .redom li.fut{color:#94a3b8}
+  .redom li.fut .d3{color:#cbd5e1}
+  .redom .d3{display:block;color:var(--mut);font-size:12.6px}
   .quiz{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
   #qMsg{margin-top:6px}
   .ok{color:#15803d;font-weight:700} .bad{color:#b91c1c;font-weight:600}
@@ -110,7 +121,7 @@
     <div class="leg"><span><i style="background:var(--pr)"></i>prodor</span><span><i style="background:var(--x)"></i>x · od π3</span><span><i style="background:var(--y)"></i>y · od π2</span><span><i style="background:var(--z)"></i>z · od π1</span></div>
     <p class="note" style="margin:6px 0 0">Puna debela linija je duž AB, a tanka je njeno produženje. Isprekidano je produženje do prodora koji se upravo traži. Ista boja je isto rastojanje u prostoru (projektor) i na crtežu (ordinala).</p>
     <div class="quiz"><div class="grp"><button class="am" id="bQuiz">Vežbaj: nađi prodore sam</button><button id="bNew" style="display:none">Nova prava</button></div><div id="qMsg"></div></div>
-    <p class="note" id="nKey" style="margin:8px 0 0">Tastatura: ← → korak.</p>
+    <p class="note" id="nKey" style="margin:8px 0 0">Tastatura: ← → korak, a u režimu „Crtaj redom“ potez po potez.</p>
   </div>
 </div>
 <nav id="mNav"><button data-d="-1">◀ Nazad</button><div id="mLab"></div><button class="go" data-d="1">Dalje ▶</button></nav>
@@ -167,7 +178,7 @@ const STEPS=[['prava','Prava a'],['p1','Prodor P₁ · π1'],['p2','Prodor P₂ 
 const FT=[0,0,0,0,0,0,0,1];
 const PN=['P₁','P₂','P₃'], PR=['','′','″','‴'], PL=['π1','π2','π3'], PH=['H · horizontalna','F · frontalna','P · profilna'];
 const QORD=['1_2','1_1','2_1','2_2','3_1','3_2'];
-const st={A:TABLA.A.slice(),B:TABLA.B.slice(),k:0,f:0,yaw:-0.62,pitch:0.3,zoom:1,quiz:null,R:12};
+const st={A:TABLA.A.slice(),B:TABLA.B.slice(),k:0,f:0,yaw:-0.62,pitch:0.3,zoom:1,quiz:null,R:12,rd:false,s:0};
 const $=id=>document.getElementById(id);
 const fmt=v=>(Math.round(v*100)/100).toString().replace('-','−');
 const fp=P=>P.map(fmt).join('; ');
@@ -188,10 +199,12 @@ const hiP=()=>st.quiz?-1:(st.k>=1&&st.k<=3?st.k-1:-1);
 
 function scene(f,space,flat){
   const {a,b}=ang(f), M=maps(a,b), R=st.R, sc={quads:[],L:[],dots:[],texts:[]}, {A,B}=cur();
-  const L=(p,q,col,w=1.5,dash=null,al=1)=>sc.L.push({p,q,col,w,dash,al});
-  const PLn=(pts,col,w=1.5,dash=null,al=1)=>sc.L.push({pts,col,w,dash,al});
-  const T=(p,t,col,dx=6,dy=-6,fs=13,al=1)=>sc.texts.push({p,t,col,dx,dy,fs,al});
-  const D=(p,lbl,col,r,al,on,ring=false)=>sc.dots.push({p,lbl,col,r,al,on,ring});
+  // potez (Crtaj redom): TAG = redni broj poteza kome element pripada, 0 = uvek se vidi
+  const RD=redjanje(), gt=nm=>RD?(RD.gt[nm]||0):0; let TAG=0;
+  const L=(p,q,col,w=1.5,dash=null,al=1)=>sc.L.push({p,q,col,w,dash,al,g:TAG});
+  const PLn=(pts,col,w=1.5,dash=null,al=1)=>sc.L.push({pts,col,w,dash,al,g:TAG});
+  const T=(p,t,col,dx=6,dy=-6,fs=13,al=1)=>sc.texts.push({p,t,col,dx,dy,fs,al,g:TAG});
+  const D=(p,lbl,col,r,al,on,ring=false)=>sc.dots.push({p,lbl,col,r,al,on,ring,g:TAG});
   const arc=(fn,t0,t1,n=40)=>{const r=[];for(let i=0;i<=n;i++)r.push(fn(t0+(t1-t0)*i/n));return r;};
   const hp=hiP(), kvMode=!st.quiz&&st.k===6;
   if(!flat){
@@ -220,14 +233,14 @@ function scene(f,space,flat){
   const inR=P=>Math.max(...P.map(Math.abs))<=R+1e-9;
   // prava (u prostoru) i njene projekcije a′, a″, a‴: tanko cela, debelo duž AB, u koraku 7 po kvadrantima
   const line=(key,col,al,lab)=>{
-    const ct=clipT(A,B,IDX[key],R), m=mp[key]; if(!ct)return;
+    const ct=clipT(A,B,IDX[key],R), m=mp[key]; if(!ct)return; TAG=gt({s:'sp',1:'a12',2:'a12',3:'a3'}[key]);
     if(kvMode){ for(const s of KV){ const lo=Math.max(s.t0,ct[0]),hi=Math.min(s.t1,ct[1]); if(hi-lo<1e-9||!s.k)continue;
         L(m(at(lo)),m(at(hi)),KC[s.k],3.4,null,al);
-        if(key==='s'||key==='2'){const mid=m(at((lo+hi)/2)); sc.texts.push({p:mid,t:s.k,col:KC[s.k],dx:0,dy:0,fs:14,al,auto:true});} } }
+        if(key==='s'||key==='2'){const mid=m(at((lo+hi)/2)); sc.texts.push({p:mid,t:s.k,col:KC[s.k],dx:0,dy:0,fs:14,al,auto:true,g:TAG});} } }
     else{ L(m(at(ct[0])),m(at(ct[1])),col,1.3,null,al*.8);
       const lo=Math.max(0,ct[0]),hi=Math.min(1,ct[1]); if(hi>lo)L(m(at(lo)),m(at(hi)),col,3.2,null,al); }
     const te=Math.abs(ct[0])>Math.abs(ct[1]-1)?ct[0]:ct[1], tl=te+(te>ct[0]+1e-9?-1:1)*(ct[1]-ct[0])*.05;
-    sc.texts.push({p:m(at(tl)),t:lab,col,dx:0,dy:0,fs:14,al,auto:true});
+    sc.texts.push({p:m(at(tl)),t:lab,col,dx:0,dy:0,fs:14,al,auto:true,g:TAG}); TAG=0;
   };
   const sa=space;
   if(!flat&&sa>0)line('s',COL.ink,sa,'a');
@@ -240,53 +253,62 @@ function scene(f,space,flat){
     if(!p||!inR(p.P))return;
     const [x,y,z]=p.P, on=hp===i, w=on?2.6:1.8, al=hp<0||on?1:.55;
     if(i===0){ // P1: z = 0 → P1″ na osi x; ordinala do a′; P1‴ na osi y
-      if(vis(0,2)){ if(on)ext('2',p.t,COL.p2); if(!flat&&sa>0&&on)ext('s',p.t,COL.ink,sa); }
-      if(vis(0,1)&&vis(0,2))L(M.F2(x,0),M.F1(x,y),COL.y,w,null,al);
-      if(vis(0,3)){ L(M.F1(x,y),M.F1(0,y),COL.x,1.4,[3,3],.8);
+      TAG=gt('P1_2'); if(vis(0,2)){ if(on)ext('2',p.t,COL.p2); if(!flat&&sa>0&&on)ext('s',p.t,COL.ink,sa); }
+      TAG=gt('P1_1'); if(vis(0,1)&&vis(0,2))L(M.F2(x,0),M.F1(x,y),COL.y,w,null,al);
+      TAG=gt('P1_3'); if(vis(0,3)){ L(M.F1(x,y),M.F1(0,y),COL.x,1.4,[3,3],.8);
         if(flat||(a>1.5&&b>1.5))PLn(arc(t=>[-y*Math.sin(t),0,-y*Math.cos(t)],0,HP),COL.y,1.6,[5,4],.9);
         if(!flat&&sa>0)L(p.P,M.F3(y,0),COL.x,1.6,[6,4],sa); }
     }else if(i===1){ // P2: y = 0 → P2′ na osi x; ordinala do a″; P2‴ na osi z
-      if(vis(1,1)){ if(on)ext('1',p.t,COL.p1); if(!flat&&sa>0&&on)ext('s',p.t,COL.ink,sa); }
-      if(vis(1,1)&&vis(1,2))L(M.F1(x,0),M.F2(x,z),COL.z,w,null,al);
-      if(vis(1,3)){ L(M.F2(x,z),M.F2(0,z),COL.x,1.4,[3,3],.8); if(!flat&&sa>0)L(p.P,M.F3(0,z),COL.x,1.6,[6,4],sa); }
+      TAG=gt('P2_1'); if(vis(1,1)){ if(on)ext('1',p.t,COL.p1); if(!flat&&sa>0&&on)ext('s',p.t,COL.ink,sa); }
+      TAG=gt('P2_2'); if(vis(1,1)&&vis(1,2))L(M.F1(x,0),M.F2(x,z),COL.z,w,null,al);
+      TAG=gt('P2_3'); if(vis(1,3)){ L(M.F2(x,z),M.F2(0,z),COL.x,1.4,[3,3],.8); if(!flat&&sa>0)L(p.P,M.F3(0,z),COL.x,1.6,[6,4],sa); }
     }else{ // P3: x = 0 → P3′ i P3″ na ordinali kroz O; P3‴ = P3 preko luka
-      if(vis(2,1)&&on)ext('1',p.t,COL.p1);
-      if(vis(2,2)&&on)ext('2',p.t,COL.p2);
+      TAG=gt('P3_1'); if(vis(2,1)&&on)ext('1',p.t,COL.p1);
       if(!flat&&sa>0&&on)ext('s',p.t,COL.ink,sa);
+      TAG=gt('P3_2'); if(vis(2,2)&&on)ext('2',p.t,COL.p2);
       if(vis(2,3)){
-        if(flat||(a>1.5&&b>1.5))PLn(arc(t=>[-y*Math.sin(t),0,-y*Math.cos(t)],0,HP),COL.y,w,[5,4],al);
-        L(M.F3(y,0),M.F3(y,z),COL.z,w,null,al); L(M.F2(0,z),M.F3(y,z),COL.y,w,null,al); }
+        TAG=gt('P3_arc'); if(flat||(a>1.5&&b>1.5))PLn(arc(t=>[-y*Math.sin(t),0,-y*Math.cos(t)],0,HP),COL.y,w,[5,4],al);
+        TAG=gt('P3_3'); L(M.F3(y,0),M.F3(y,z),COL.z,w,null,al); L(M.F2(0,z),M.F3(y,z),COL.y,w,null,al); }
     }
     // projektori u prostoru: iz prodora upravno na druge dve ravni
     if(!flat&&sa>0&&visP(i)){
-      if(i===0)L(p.P,M.F2(x,0),COL.y,2,[6,4],sa);
-      if(i===1)L(p.P,M.F1(x,0),COL.z,2,[6,4],sa);
-      if(i===2){L(p.P,M.F1(0,y),COL.z,2,[6,4],sa); L(p.P,M.F2(0,z),COL.y,2,[6,4],sa);}
+      if(i===0){TAG=gt('P1_2'); L(p.P,M.F2(x,0),COL.y,2,[6,4],sa);}
+      if(i===1){TAG=gt('P2_1'); L(p.P,M.F1(x,0),COL.z,2,[6,4],sa);}
+      if(i===2){TAG=gt('P3_1'); L(p.P,M.F1(0,y),COL.z,2,[6,4],sa); TAG=gt('P3_2'); L(p.P,M.F2(0,z),COL.y,2,[6,4],sa);}
     }
+    TAG=0;
   });
 
   // tacke A i B: u prostoru, projektori (samo u koraku 1) i projekcije
   for(const [n,P] of [['A',A],['B',B]]){
     const [x,y,z]=P, show3=flat||st.k===0||st.quiz;
-    if(!flat&&sa>0&&st.k===0&&!st.quiz){ L(P,M.F1(x,y),COL.z,1,[4,4],sa*.6); L(P,M.F2(x,z),COL.y,1,[4,4],sa*.6); L(P,M.F3(y,z),COL.x,1,[4,4],sa*.6); }
-    if(flat){ L(M.F1(x,y),M.F2(x,z),COL.g,1,null,.6); L(M.F2(x,z),M.F3(y,z),COL.g,1,null,.6); }
+    if(!flat&&sa>0&&st.k===0&&!st.quiz){ TAG=gt('A1'); L(P,M.F1(x,y),COL.z,1,[4,4],sa*.6); TAG=gt('A2'); L(P,M.F2(x,z),COL.y,1,[4,4],sa*.6); TAG=gt('A3'); L(P,M.F3(y,z),COL.x,1,[4,4],sa*.6); }
+    if(flat){ TAG=gt('A2'); L(M.F1(x,y),M.F2(x,z),COL.g,1,null,.6); TAG=gt('A3'); L(M.F2(x,z),M.F3(y,z),COL.g,1,null,.6); }
+    TAG=gt('A3');
     // prenos y iz π1 u π3 (korak 1 i provera a‴): A′ vodoravno do uspravne ose, luk oko O, uspravno do visine z
     if(!st.quiz&&(st.k===0||st.k===4)&&Math.abs(y)>1e-9){
       L(M.F1(x,y),M.F1(0,y),COL.x,1.3,[3,3],.75);
       if(flat||(a>1.5&&b>1.5))PLn(arc(t=>[-y*Math.sin(t),0,-y*Math.cos(t)],0,HP),COL.y,1.6,[5,4],.9);
       if(Math.abs(z)>1e-9)L(M.F3(y,0),M.F3(y,z),COL.z,1.3,[3,3],.75);
     }
-    if(!flat&&sa>0)D(P,n,COL.ink,4.6,sa,true);
-    D(M.F1(x,y),show3?n+'′':'',COL.p1,3.4,1,false); D(M.F2(x,z),show3?n+'″':'',COL.p2,3.4,1,false); D(M.F3(y,z),show3?n+'‴':'',COL.p3,3.4,1,false);
+    TAG=gt('sp'); if(!flat&&sa>0)D(P,n,COL.ink,4.6,sa,true);
+    TAG=gt('A1'); D(M.F1(x,y),show3?n+'′':'',COL.p1,3.4,1,false); TAG=gt('A2'); D(M.F2(x,z),show3?n+'″':'',COL.p2,3.4,1,false); TAG=gt('A3'); D(M.F3(y,z),show3?n+'‴':'',COL.p3,3.4,1,false);
+    TAG=0;
   }
   PP.forEach((p,i)=>{
     if(!p||!inR(p.P))return;
     const [x,y,z]=p.P, on=hp===i, r=on?5.4:4.4;
-    if(!flat&&sa>0&&visP(i))D(p.P,PN[i],COL.pr,r+.6,sa,true,on);
-    if(vis(i,1))D(M.F1(x,y),PN[i]+PR[1],COL.pr,r,1,on,on&&flat);
-    if(vis(i,2))D(M.F2(x,z),PN[i]+PR[2],COL.pr,r,1,on,on&&flat);
-    if(vis(i,3))D(M.F3(y,z),PN[i]+PR[3],COL.pr,r,1,on,on&&flat);
+    TAG=gt(['P1_2','P2_1','P3_1'][i]); if(!flat&&sa>0&&visP(i))D(p.P,PN[i],COL.pr,r+.6,sa,true,on);
+    TAG=gt('P'+(i+1)+'_1'); if(vis(i,1))D(M.F1(x,y),PN[i]+PR[1],COL.pr,r,1,on,on&&flat);
+    TAG=gt('P'+(i+1)+'_2'); if(vis(i,2))D(M.F2(x,z),PN[i]+PR[2],COL.pr,r,1,on,on&&flat);
+    TAG=gt('P'+(i+1)+'_3'); if(vis(i,3))D(M.F3(y,z),PN[i]+PR[3],COL.pr,r,1,on,on&&flat);
+    TAG=0;
   });
+  // Crtaj redom: kasniji potezi se ne crtaju, tekuci potez sija (zlatni trag ispod linije, prsten oko tacke)
+  if(RD){ const c=st.s+1;
+    sc.L=sc.L.flatMap(l=>!l.g||l.g<c?[l]:l.g===c?[{...l,col:'#f59e0b',w:l.w+7,dash:null,al:.32*l.al},{...l,w:l.w+.8}]:[]);
+    sc.texts=sc.texts.filter(t=>!t.g||t.g<=c);
+    sc.dots=sc.dots.filter(d=>!d.g||d.g<=c).map(d=>d.g===c?{...d,ring:true}:d); }
   return sc;
 }
 
@@ -383,6 +405,64 @@ function tabela(){
   return `<div class="sg"><table><thead><tr><th>prodor</th><th>koordinate</th><th style="color:${COL.p1}">′ (π1)</th><th style="color:${COL.p2}">″ (π2)</th><th style="color:${COL.p3}">‴ (π3)</th></tr></thead><tbody>${rows.join('')}</tbody></table>`+
     `<span class="note">Dijagonala: projekcija prodora na njegovu ravan je sam prodor. Ostale dve projekcije su uvek na osama.</span></div>`;
 }
+// potezi crtanja unutar koraka: sta se crta (crtez), sta se tada vidi u prostoru (3D), koji elementi scene pripadaju potezu (g), polozaj klizaca (f)
+function redom(){
+  if(st.quiz)return {items:[],gt:{}};
+  const {A,B}=cur(), id=STEPS[st.k][0], PP=prodori(A,B);
+  const ok=i=>!!PP[i]&&Math.max(...PP[i].P.map(Math.abs))<=st.R+1e-9;
+  const dn=(v,g,d)=>v>0?g:v<0?d:'';
+  const preko=(i,pr)=>{const t=PP[i].t; return t>1?`preko B${pr}`:t<0?`preko A${pr}`:`(osu seče već između A${pr} i B${pr})`;};
+  const yb=v=>`<b class="y">y = ${fmt(v)}</b>`, zb=v=>`<b class="z">z = ${fmt(v)}</b>`, xb=v=>`<b class="x">x = ${fmt(v)}</b>`;
+  const tr=(n,P)=>`iz ${n}′ vodoravno do uspravne ose (${fmt(Math.abs(P[1]))} ${P[1]>=0?'ispod':'iznad'} O), šestarom sa centrom u O luk do vodoravne ose ${P[1]>=0?'levo':'desno'}, pa uspravno do visine ${n}″ (${zb(P[2])}) → <b>${n}‴</b>`;
+  const it=(g,t,d3,f)=>({g,t,d3,f}); let I=[];
+  if(id==='prava')I=[
+    it('sp','Nacrtaj osu x vodoravno i uspravnu osu kroz O, pa nanesi podeoke. Iznad ose x je z, ispod je y oborene π1, a levo od O je y oborene π3.','prava a kroz tačke A i B i tri ravni projekcija π1, π2 i π3.'),
+    it('A1',`Na osi x nanesi ${xb(A[0])}, pa ordinalom ${dn(A[1],'naniže','naviše')} ${yb(A[1])} → <b>A′</b>. Isto za B′: ${xb(B[0])}, ${yb(B[1])}.`,'projektor iz A upravno na π1 pada u A′. Njegova dužina je z, a A′ je od ose x udaljena y.'),
+    it('A2',`Na istoj ordinali ${dn(A[2],'naviše','naniže')} ${zb(A[2])} → <b>A″</b>. Isto za B″: ${zb(B[2])}.`,'projektor iz A upravno na π2 pada u A″. Njegova dužina je y, a A″ je iznad ose x na visini z.'),
+    it('a12','Povuci a′ kroz A′ i B′, pa a″ kroz A″ i B″. Duž AB je debela, a produženja preko krajeva tanka, jer su na njima prodori.','a′ i a″ su senke prave a na π1 i π2.'),
+    it('A3',`A‴: ${tr('A',A)}. Isto za B‴: ${yb(B[1])}, ${zb(B[2])}.`,'projektor iz A upravno na π3 pada u A‴. Luk na crtežu je put kojim se y prenosi iz π1 u π3.'),
+    it('a3','Povuci a‴ kroz A‴ i B‴ i produži je preko oba kraja.','a‴ je senka prave a na π3.')];
+  else if(id==='p1'&&ok(0)){const P=PP[0].P;I=[
+    it('','Gledaj a″. Visina z je u A″ '+fmt(A[2])+', a u B″ '+fmt(B[2])+'. P₁ je tamo gde je z = 0, a z = 0 je baš osa x.','nađi gde prava a udara u π1 (H).'),
+    it('P1_2',`Produži a″ ${preko(0,'″')} do ose x → <b class="pr">P₁″</b> (${xb(P[0])}).`,'produžena prava probija π1 u P₁. Projektor iz P₁ na π2 pada baš na osu x, zato je P₁″ na osi.'),
+    it('P1_1',`Iz P₁″ povuci ordinalu ${dn(P[1],'naniže','naviše')} do a′ → <b class="pr">P₁′</b> (${yb(P[1])}). Pročitaj P₁(${fp(P)}).`,'P₁ leži u π1, pa je P₁′ sam prodor.')];}
+  else if(id==='p2'&&ok(1)){const P=PP[1].P;I=[
+    it('','Gledaj a′. Rastojanje y je u A′ '+fmt(A[1])+', a u B′ '+fmt(B[1])+'. P₂ je tamo gde je y = 0, a y = 0 je baš osa x.','nađi gde prava a udara u π2 (F).'),
+    it('P2_1',`Produži a′ ${preko(1,'′')} do ose x → <b class="pr">P₂′</b> (${xb(P[0])}).`,'produžena prava probija π2 u P₂. Projektor iz P₂ na π1 pada baš na osu x, zato je P₂′ na osi.'),
+    it('P2_2',`Iz P₂′ povuci ordinalu ${dn(P[2],'naviše','naniže')} do a″ (produži a″ ako treba) → <b class="pr">P₂″</b> (${zb(P[2])}${P[2]<0?', ispod ose x':''}). Pročitaj P₂(${fp(P)}).`,'P₂ leži u π2, pa je P₂″ sam prodor.'+(P[2]<0?' Ispod π1 je, jer je prava pre toga već prošla kroz π1.':''))];}
+  else if(id==='p3'&&ok(2)){const P=PP[2].P;I=[
+    it('P3_1',`Produži a′ do uspravne ose → <b class="pr">P₃′</b> (${fmt(Math.abs(P[1]))} ${P[1]>=0?'ispod':'iznad'} O, ${yb(P[1])}).`,'prava probija π3 u P₃. Projektor iz P₃ na π1 pada na osu y, zato je P₃′ na uspravnoj osi.'),
+    it('P3_2',`Produži a″ do uspravne ose → <b class="pr">P₃″</b> (${fmt(Math.abs(P[2]))} ${P[2]>=0?'iznad':'ispod'} O, ${zb(P[2])}).`,'projektor iz P₃ na π2 pada na osu z.'),
+    it('P3_arc',`Šestarom sa centrom u O, otvora do P₃′, povuci luk do vodoravne ose ${P[1]>=0?'levo':'desno'}.`,'luk je put kojim osa y iz π1 prelazi u π3 kad se ravni obore.'),
+    it('P3_3',`Iz kraja luka idi uspravno, a iz P₃″ vodoravno. Presek je <b class="pr">P₃‴</b>. Pročitaj P₃(${fp(P)}).`,'P₃ leži u π3, pa je P₃‴ sam prodor.')];}
+  else if(id==='treca'){I=[
+    it('A3',`A‴: ${tr('A',A)}. Isto za B‴.`,'projektori iz A i B upravno na π3.'),
+    it('a3','Povuci a‴ kroz A‴ i B‴ i produži je preko oba kraja.','a‴ je senka prave a na π3.')];
+    if(ok(0))I.push(it('P1_3','P₁‴: iz P₁′ vodoravno do uspravne ose, pa luk do vodoravne ose. a‴ mora da prođe kroz P₁‴.','projektor iz P₁ na π3 pada na osu y, jer je P₁ u π1 (z = 0).'));
+    if(ok(1))I.push(it('P2_3','P₂‴: iz P₂″ vodoravno do uspravne ose. a‴ mora da prođe kroz P₂‴.','projektor iz P₂ na π3 pada na osu z, jer je P₂ u π2 (y = 0).'));
+    if(ok(2))I.push(it(['P3_arc','P3_3'],'P₃‴ iz koraka 4 je na a‴. Ako a‴ promaši bilo koju od ovih tačaka, greška je u prenosu y lukom.','P₃ leži u π3, pa ga a‴ sadrži.'));}
+  else if(id==='crtez')I=[
+    it('','Ravni su u prostoru: π2 uspravno napred, π1 vodoravno, π3 sa strane.','tri ravni upravne jedna na drugu.',0),
+    it('',`Obori π1 oko ose x naniže za 90°. Deo π1 ispred π2 (y &gt; 0) pada ispod ose x, pa su tu A′, B′ i P₁′.`,'π1 se okreće oko ose x kao poklopac.',.5),
+    it('','Obori π3 oko ose z ulevo za 90°. Isto y je sada i ispod ose x i levo od O, a luk oko O ih povezuje. P₁″ i P₂′ na osi x se ne pomeraju.','π3 se okreće oko ose z kao vrata.',1)];
+  // prodor postoji, ali je van crteza: postupak je isti, samo se ne vidi
+  const van=i=>PP[i]&&!ok(i);
+  if(id==='p1'&&van(0))I=[it('',`P₁(${fp(PP[0].P)}) je van crteža. Postupak je isti: produži a″ do ose x → P₁″, pa ordinalom do a′ → P₁′.`,'prava probija π1 daleko od tačaka A i B.')];
+  if(id==='p2'&&van(1))I=[it('',`P₂(${fp(PP[1].P)}) je van crteža. Postupak je isti: produži a′ do ose x → P₂′, pa ordinalom do a″ → P₂″.`,'prava probija π2 daleko od tačaka A i B.')];
+  if(id==='p3'&&van(2))I=[it('',`P₃(${fp(PP[2].P)}) je van crteža. Postupak je isti: a′ i a″ produži do uspravne ose, pa P₃‴ lukom iz P₃′.`,'prava probija π3 daleko od tačaka A i B.')];
+  const gt={}; I.forEach((x,i)=>[].concat(x.g).filter(Boolean).forEach(nm=>gt[nm]=i+1));
+  return {items:I,gt};
+}
+// aktivno crtanje redom: samo kad je ukljuceno i korak ima poteze sa elementima scene
+function redjanje(){ if(!st.rd||st.quiz)return null; const R=redom(); if(!R.items.length||!Object.keys(R.gt).length)return null; st.s=clamp(st.s,0,R.items.length-1); return R; }
+function redomHTML(){
+  if(st.quiz)return ''; const R=redom(), n=R.items.length;
+  if(!n)return st.rd?`<div class="redom"><div class="rh"><b>Crtaj redom · u ovom koraku se ne crta, samo čita</b><button data-r="x">Prikaži sve</button></div></div>`:'';
+  const s=clamp(st.s,0,n-1), b=st.rd;
+  const head=b?`<b>Crtaj redom · potez ${s+1}/${n}</b><button data-r="-1">◀ Potez</button><button class="go" data-r="1">Potez ▶</button><button data-r="x">Prikaži sve</button>`
+    :`<b>Kako se crta, redom</b><button class="am" data-r="0">▶ Crtaj redom</button>`;
+  return `<div class="redom" id="rd"><div class="rh">${head}</div><ol>${R.items.map((x,i)=>`<li data-s="${i}" class="${b?(i===s?'cur':i>s?'fut':''):''}">${x.t}${x.d3?`<span class="d3"><b>3D:</b> ${x.d3}</span>`:''}</li>`).join('')}</ol></div>`;
+}
 function info(){
   const {A,B}=cur(), id=STEPS[st.k][0], PP=prodori(A,B), KV=kvadranti(A,B);
   const nema=i=>`<p><b>Prava a je paralelna sa ${PL[i]}</b>: A i B imaju isto ${['z','y','x'][i]} (${fmt(A[2-i])}). Zato nema prodora ${PN[i]}. Na crtežu je ${['a″ paralelna sa osom x, pa je nikad ne seče','a′ paralelna sa osom x, pa je nikad ne seče','a′ i a″ na istoj ordinali, paralelne sa uspravnom osom kroz O'][i]}.</p>`;
@@ -391,23 +471,19 @@ function info(){
       `<p><b>Prodor (trag) prave</b> je tačka u kojoj prava probija ravan projekcije. Prava koja nije paralelna ni sa jednom ravni ima tri prodora: <b class="pr">P₁</b> kroz π1 (H), <b class="pr">P₂</b> kroz π2 (F) i <b class="pr">P₃</b> kroz π3 (P).</p>`+
       `<p>Prodor je i na pravoj i u ravni, pa mu je jedna koordinata nula: P₁ ima <b class="z">z = 0</b>, P₂ <b class="y">y = 0</b>, a P₃ <b class="x">x = 0</b>. Levo je prava u prostoru, a desno njene projekcije a′, a″ i a‴ kroz A i B.</p>`+
       `<div class="rules"><b>Pravilo sa table:</b> produžimo a′ do ose x → tu je P₂′. Produžimo a″ do ose x → tu je P₁″. Ordinalom prelazimo u drugu projekciju.</div>`+
-      `<p><b>Treća projekcija A‴:</b> iz A′ vodoravno do uspravne ose (<b class="y">y = ${fmt(A[1])}</b> ${A[1]>=0?'ispod':'iznad'} O), lukom sa centrom u O na vodoravnu osu levo, pa uspravno do visine A″ (<b class="z">z = ${fmt(A[2])}</b>). Isto za B‴: y = ${fmt(B[1])}, z = ${fmt(B[2])}.</p>`+
       `<div class="rules"><b>Tri pravila crteža:</b> A′ i A″ su na istoj ordinali (isto x). A″ i A‴ su na istoj visini (isto z), pa je A‴ iznad ose kad je z &gt; 0. Levo od uspravne ose su treće projekcije, A‴ i B‴, a ne A″ i B″.</div>`],
     p1:[`Prodor P₁ kroz π1 (H) · z = 0`, PP[0]?(()=>{const [x,y,z]=PP[0].P;return(
       `<p>Visina <b class="z">z</b> je u A ${fmt(A[2])}, a u B ${fmt(B[2])}. Prava probija π1 tamo gde je z = 0: <b class="pr">P₁(${fp(PP[0].P)})</b>, ${kolko(A[2],A[2]-B[2],PP[0].t)}.</p>`+
-      `<p><b>Na crtežu:</b> P₁ nema visinu, pa mu je druga projekcija na osi x. <b>Produži a″ do ose x</b> → P₁″. Iz P₁″ povuci ordinalu ${y>0?'naniže':y<0?'naviše':''} do a′ → P₁′ (rastojanje od ose je <b class="y">y = ${fmt(y)}</b>).</p>`+
-      `<p><b>U 3D:</b> P₁ već leži u π1, pa je P₁′ = P₁. Projektor iz P₁ na π2 pada na osu x i daje P₁″. Isprekidano je produženje prave od ${PP[0].t>1?'B':'A'} do π1.</p>`);})():nema(0)],
+      `<p class="note">Isprekidano je produženje prave od ${PP[0].t>1?'B':'A'} do π1, u prostoru i na crtežu.</p>`);})():nema(0)],
     p2:[`Prodor P₂ kroz π2 (F) · y = 0`, PP[1]?(()=>{const [x,y,z]=PP[1].P;return(
       `<p>Rastojanje od π2, <b class="y">y</b>, je u A ${fmt(A[1])}, a u B ${fmt(B[1])}. Prava probija π2 gde je y = 0: <b class="pr">P₂(${fp(PP[1].P)})</b>, ${kolko(A[1],A[1]-B[1],PP[1].t)}.</p>`+
-      `<p><b>Na crtežu:</b> P₂ je u π2, pa mu je prva projekcija na osi x. <b>Produži a′ do ose x</b> → P₂′. Ordinala ${z>0?'naviše':z<0?'naniže':''} do a″ → P₂″ (visina <b class="z">z = ${fmt(z)}</b>${z<0?', ispod ose x, jer je prava tu već prošla kroz π1':''}).</p>`+
       `<div class="rules">Na osi x su sada dve tačke: <b>P₁″</b> (gde a″ seče osu) i <b>P₂′</b> (gde a′ seče osu). Ne mešaj ih: svaka se ordinalom vodi u onu drugu projekciju.</div>`+
-      `<p><b>U 3D:</b> P₂ već leži u π2, pa je P₂″ = P₂. Projektor iz P₂ na π1 pada na osu x i daje P₂′.</p>`);})():nema(1)],
+      '');})():nema(1)],
     p3:[`Prodor P₃ kroz π3 (P) · x = 0`, PP[2]?(()=>{const [x,y,z]=PP[2].P;return(
       `<p><b class="x">x</b> je u A ${fmt(A[0])}, a u B ${fmt(B[0])}. Prava probija π3 gde je x = 0: <b class="pr">P₃(${fp(PP[2].P)})</b>, ${kolko(A[0],A[0]-B[0],PP[2].t)}.</p>`+
-      `<p><b>Na crtežu:</b> x = 0, pa su P₃′ i P₃″ na ordinali kroz O, tj. na uspravnoj osi. <b>a′ je seče u P₃′</b> (na <b class="y">${fmt(Math.abs(y))}</b> ${y>0?'ispod':'iznad'} O), a <b>a″ u P₃″</b> (na <b class="z">${fmt(Math.abs(z))}</b> ${z>0?'iznad':'ispod'} O).</p>`+
-      `<p><b>P₃‴ = P₃:</b> iz P₃′ prenesi <b class="y">y</b> lukom (šestar, centar O) na vodoravnu osu, pa uspravno do visine P₃″.</p><p><b>U 3D:</b> P₃ leži u π3. Projektori na π1 i π2 padaju na ose y i z.</p>`);})():nema(2)],
+      `<p>x = 0, pa su P₃′ i P₃″ na ordinali kroz O, tj. na uspravnoj osi.</p>`);})():nema(2)],
     treca:[`Treća projekcija a‴ · provera`,
-      `<p>a‴ prolazi kroz A‴ i B‴. Na njoj moraju biti i sva tri prodora:</p><p>• <b class="pr">P₁‴</b> na vodoravnoj osi (osa y, jer je z = 0), dobijen prenosom y lukom iz P₁′;<br>• <b class="pr">P₂‴</b> na osi z (jer je y = 0), vodoravno iz P₂″;<br>• <b class="pr">P₃‴</b> je sam prodor P₃.</p>`+
+      `<p>a‴ prolazi kroz A‴ i B‴. Na njoj moraju biti i sva tri prodora: P₁‴ na vodoravnoj osi (z = 0), P₂‴ na osi z (y = 0) i P₃‴, sam prodor P₃.</p>`+
       `<div class="rules"><b>Provera:</b> ako a‴ ne prolazi kroz P₁‴ i P₂‴, greška je u prenosu. Isto pravilo važi i za a‴: tamo gde a‴ seče vodoravnu osu je P₁‴, a gde seče osu z je P₂‴.</div>`],
     tabela:[`Tabela prodora · šta leži na kojoj osi`,
       `<p>Svaki prodor leži u svojoj ravni. Zato je njegova projekcija na tu ravan on sam: P₁′ = P₁, P₂″ = P₂, P₃‴ = P₃ (dijagonala tabele). Druge dve projekcije prodora leže na osama, jer je jedna koordinata nula.</p>`+
@@ -430,13 +506,14 @@ function info(){
     $('tSign').innerHTML=tabela(); return;
   }
   $('tTitle').textContent=`${st.k+1}/${STEPS.length} · ${B_[id][0]}`;
-  $('tBody').innerHTML=B_[id][1];
+  $('tBody').innerHTML=B_[id][1]+redomHTML();
   $('tSign').innerHTML=st.k>=1?tabela():'';
 }
 
 function ui(){
   $('gStep').innerHTML='<button class="nav" data-d="-1">◀ Nazad</button>'+STEPS.map((s,i)=>`<button class="st ${i===st.k&&!st.quiz?'on':''} ${['','s1','s2','s3'][i]||''}" data-k="${i}">${i+1} · ${s[1]}</button>`).join('')+'<button class="go nav" data-d="1">Dalje ▶</button>';
-  $('mLab').innerHTML=st.quiz?`Vežba<small>${Math.min(st.quiz.i,6)}/6 projekcija</small>`:`${st.k+1}/${STEPS.length} · ${STEPS[st.k][1]}<small>A(${fp(st.A)}) · B(${fp(st.B)})</small>`;
+  const RN=redom().items.length;
+  $('mLab').innerHTML=st.quiz?`Vežba<small>${Math.min(st.quiz.i,6)}/6 projekcija</small>`:`${st.k+1}/${STEPS.length} · ${STEPS[st.k][1]}<small>${st.rd&&RN?`potez ${clamp(st.s,0,RN-1)+1}/${RN}`:`A(${fp(st.A)}) · B(${fp(st.B)})`}</small>`;
   $('bFold').textContent=st.f>.5?'◀ Vrati u prostor':'▶ Obori ravni u crtež';
   $('sF').value=st.f; $('oF').textContent=Math.round(st.f*100)+'%';
   if(document.activeElement.tagName!=='INPUT')for(const n of ['A','B'])for(let i=0;i<3;i++)$('i'+n+i).value=st[n][i];
@@ -452,12 +529,26 @@ function animate(to){
   const tick=t=>{const u=clamp((t-t0)/dur); st.f=from+(to-from)*u; ui(); if(u<1)anim=requestAnimationFrame(tick);};
   anim=requestAnimationFrame(tick);
 }
-function go(k){
+// ciljni polozaj klizaca: u rezimu redom potez moze da zada obaranje
+function ciljF(){ const it=st.rd&&!st.quiz?redom().items[st.s]:null; return it&&it.f!=null?it.f:FT[st.k]; }
+function go(k,s=0){
   if(st.quiz){st.quiz=null;setR();}
-  k=clamp(k,0,STEPS.length-1); const was=st.k; st.k=k;
-  if(Math.abs(st.f-FT[k])>1e-3){ if(Math.abs(k-was)<=1&&(k===7||was===7)){ui();animate(FT[k]);return;} st.f=FT[k]; }
+  k=clamp(k,0,STEPS.length-1); const was=st.k; st.k=k; st.s=s<0?Math.max(0,redom().items.length-1):s;
+  const f=ciljF();
+  if(Math.abs(st.f-f)>1e-3){ if(Math.abs(k-was)<=1&&(k===7||was===7)){ui();animate(f);return;} st.f=f; }
   ui();
 }
+function setS(s){
+  const n=redom().items.length; st.rd=true; st.s=clamp(s,0,Math.max(0,n-1));
+  const f=ciljF(); if(Math.abs(st.f-f)>1e-3){ui();animate(f);return;} ui();
+}
+function korak(d){
+  if(st.rd&&!st.quiz){ const n=redom().items.length, s=st.s+d;
+    if(n&&s>=0&&s<n){setS(s);return;}
+    const k=st.k+d; if(k<0||k>=STEPS.length)return; go(k,d>0?0:-1); return; }
+  go(st.k+d);
+}
+function redomKraj(){ st.rd=false; const f=FT[st.k]; if(Math.abs(st.f-f)>1e-3){ui();animate(f);return;} ui(); }
 function setLine(A,B){st.quiz=null; st.A=A.slice(); st.B=B.slice(); setR(); ui();}
 // slucajna prava: sva tri prodora postoje, unutar crteza i dovoljno razmaknuti
 function randLine(){
@@ -473,7 +564,7 @@ function randLine(){
   }
   return {A:TABLA.A.slice(),B:TABLA.B.slice()};
 }
-function newQuiz(){ const {A,B}=randLine(); st.quiz={A,B,i:0,msg:'',miss:0}; st.f=0; setR(); ui(); }
+function newQuiz(){ const {A,B}=randLine(); st.rd=false; st.quiz={A,B,i:0,msg:'',miss:0}; st.f=0; setR(); ui(); }
 function quizClick(u,v){
   const q=st.quiz; if(!q||q.i>=QORD.length)return;
   const C=crtezProdora(q.A,q.B), key=QORD[q.i], tgt=C[key], nm=`P${'₁₂₃'[+key[0]-1]}${PR[+key[2]]}`, tol=Math.max(.5,st.R*.045);
@@ -500,8 +591,10 @@ function quizClick(u,v){
 }
 
 // --- dogadjaji ---
-$('gStep').onclick=e=>{const t=e.target.closest('button'); if(!t)return; if(t.dataset.k!==undefined)go(+t.dataset.k); else go(st.k+ +t.dataset.d);};
-$('mNav').onclick=e=>{const t=e.target.closest('button'); if(t)go(st.k+ +t.dataset.d);};
+$('gStep').onclick=e=>{const t=e.target.closest('button'); if(!t)return; if(t.dataset.k!==undefined)go(+t.dataset.k); else korak(+t.dataset.d);};
+$('mNav').onclick=e=>{const t=e.target.closest('button'); if(t)korak(+t.dataset.d);};
+$('tBody').onclick=e=>{const b=e.target.closest('button[data-r]'); if(b){const r=b.dataset.r; if(r==='x')redomKraj(); else if(r==='0')setS(0); else korak(+r); return;}
+  const li=e.target.closest('li[data-s]'); if(li)setS(+li.dataset.s);};
 $('bTabla').onclick=()=>setLine(TABLA.A,TABLA.B);
 $('bFold').onclick=()=>animate(st.f>.5?0:1);
 $('bView').onclick=()=>{st.yaw=-0.62;st.pitch=0.3;st.zoom=1;ui();};
@@ -523,13 +616,14 @@ $('c2').onclick=e=>{if(!st.quiz||!last2)return; const r=$('c2').getBoundingClien
   c.addEventListener('wheel',e=>{e.preventDefault();st.zoom=clamp(st.zoom*(e.deltaY<0?1.1:.9),.4,5);draw();},{passive:false});
 })();
 window.addEventListener('keydown',e=>{ if(e.target.tagName==='INPUT')return;
-  if(e.key==='ArrowRight'){go(st.k+1);e.preventDefault();} else if(e.key==='ArrowLeft'){go(st.k-1);e.preventDefault();}});
+  if(e.key==='ArrowRight'){korak(1);e.preventDefault();} else if(e.key==='ArrowLeft'){korak(-1);e.preventDefault();}});
 window.addEventListener('resize',draw);
 function applyHash(){
   const h=new URLSearchParams(location.hash.slice(1)), pv=s=>{const v=(s||'').split(/[,;]/).map(parseFloat);return v.length===3&&v.every(isFinite)?v.map(c=>clamp(c,-9,9)):null;};
   const A=pv(h.get('A')), B=pv(h.get('B')); if(A&&B&&A.join()!==B.join()){st.A=A;st.B=B;}
   if(h.get('k'))st.k=clamp(+h.get('k')-1,0,STEPS.length-1);
-  st.f=FT[st.k]; if(h.get('f')){const v=+h.get('f'); st.f=clamp(v>1?v/100:v);}
+  st.rd=!!h.get('p'); st.s=st.rd?Math.max(0,+h.get('p')-1||0):0;
+  st.f=ciljF(); if(h.get('f')){const v=+h.get('f'); st.f=clamp(v>1?v/100:v);}
   st.quiz=null; setR();
   if(h.get('vezba'))newQuiz(); else ui();
 }
