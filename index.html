@@ -61,12 +61,14 @@
   #c2{touch-action:manipulation}
   button.sec{font-weight:650;border-color:#94a3b8}
   button.sec.on{background:#0f766e;border-color:#0f766e;color:#fff}
+  #gSec a{display:inline-flex;align-items:center;flex:none;white-space:nowrap;font:inherit;font-weight:650;padding:5px 11px;border:1px solid #94a3b8;border-radius:7px;background:#fff;color:var(--ink);text-decoration:none}
+  #gSec a:hover{background:#f1f5f9} #gSec a.svi{margin-right:8px}
   .ladder{display:flex;flex-wrap:wrap;gap:4px;margin:5px 0;padding:6px 9px;background:#f0fdfa;border:1px solid #99f6e4;border-radius:7px;font-size:12px;align-items:center}
   .ladder button{padding:2px 7px;font-size:11.8px;border-radius:999px}
   .ladder button.on{background:#0f766e;border-color:#0f766e;color:#fff}
   @media(max-width:900px){main,.bottom{grid-template-columns:1fr}canvas{height:46vh}}
   @media(pointer:coarse){
-    button{min-height:38px} #gAct button,#gEdge button,.ladder button{min-height:34px;min-width:34px;padding:4px 8px;font-size:13px}
+    button{min-height:38px} #gSec a{min-height:38px;box-sizing:border-box} #gAct button,#gEdge button,.ladder button{min-height:34px;min-width:34px;padding:4px 8px;font-size:13px}
     input[type=range]{height:30px} #nKey{display:none}
   }
   /* telefon, uspravno: koraci → objašnjenje → 3D → crtež → klizači; navigacija prikovana dole */
@@ -107,7 +109,7 @@
 <body>
 <header>
   <h1 id="hMain">Transformacija — 3D i crtež uporedo</h1>
-  <div class="grp" id="gSec"><span>Oblast</span>
+  <div class="grp" id="gSec"><a href="zadaci.html" class="svi">Svi zadaci</a><span>Oblast</span>
     <button class="sec" data-sec="tr">Transformacija</button>
     <button class="sec" data-sec="rot">Rotacija · 1→5</button>
     <a href="vezba-5.html">Presek · Vežba 5</a>
