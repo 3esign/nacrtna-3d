@@ -86,6 +86,16 @@ for (const [name, z] of Object.entries(ZAD)) {
   if (!r3.some(r => r.kind === 'hid') || !r3.some(r => r.contour)) bad('piramida: u π3 mora imati i konturu i zaklonjenu ivicu');
 }
 {
+  const P = [[0,0,0],[2,0,0],[2,2,0],[0,2,0],[0,0,2],[2,0,2],[2,2,2],[0,2,2]].map(p => add(p, [1.8, 1, .8]));
+  const E = [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+  const B = mkHull(P, [[0,3,2,1],[4,5,6,7],[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7]]);
+  for (const base of [1, 2]) {
+    const S = norm(base === 1 ? { base: 1, A: [7, -2.5], th: 75 * Math.PI / 180, B: [0, 6.8], ps: -10 * Math.PI / 180 } : { base: 2, A: [7, 2.5], th: -75 * Math.PI / 180, B: [0, 6.8], ps: -10 * Math.PI / 180 }, P);
+    const C = P.map(p => coords(S, p)); if (C.some(k => k.s <= 0 || k.w <= 0)) bad('kocka: osa sece telo (lanac ' + base + ')');
+    for (const pl of [3, 4]) { const r = E.map((_, m) => edgeRule(B, P, E, S, pl, m)); if (!r.some(x => x.kind === 'hid') || !r.some(x => x.contour)) bad('kocka: u π' + pl + ' mora imati konturu i zaklonjenu ivicu (lanac ' + base + ')'); }
+  }
+}
+{
   const z = ZAD.z1, r = edgeRuns(z.body, z.V[7], z.V[17], [0, 0, 1]), r2 = edgeRuns(z.body, z.V[3], z.V[13], [0, 0, 1]);
   if (!(r.length === 1 && r[0][2] === true)) bad('kontrola Z1: ivica otvora 7-17 treba da je zaklonjena odozgo');
   if (!(r2.length === 1 && r2[0][2] === false)) bad('kontrola Z1: sleme 3-13 treba da je vidljivo odozgo');

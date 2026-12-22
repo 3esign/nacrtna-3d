@@ -40,7 +40,7 @@ Za razliku od transformacije (predmet miruje, uvodimo $\pi_3, \pi_4$), kod **rot
 
 | Deo | Opis |
 |---|---|
-| Osnove | tačka, duž i piramida (sa punom 3D vidljivošću ivica i klizačima za položaj i uglove osa) |
+| Osnove | tačka, duž, kocka i piramida (tabela prenosa svih temena za π3 i π4; sa punom 3D vidljivošću ivica i klizačima za položaj i uglove osa) |
 | Zadaci (`Z1–Z5`) | pet tela sa numerisanim temenima (`Z1` prizma s otvorom, `Z2` stepenasti profil, `Z3` zakrenut profil, `Z4` L-profil s kosinom, `Z5` telo sa žlebom i klinom), lanci `1→3→4` i `2→3→4` |
 | Koraci | zadato → osa → ordinale → prenesi → spoji i vidljivost, za $\pi_3$ i $\pi_4$ |
 | Inspektor vidljivosti | klik na bilo koju ivicu prikazuje strelicu pogleda, zrak zaklanjanja („ispred / iza“) i tačno pravilo zašto je puna, isprekidana ili delimično vidljiva |

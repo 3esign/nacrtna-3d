@@ -49,6 +49,9 @@
   .cz{background:var(--z)} .cs{background:var(--s)} .cv{background:#0f766e} .ch{background:#64748b} .cp{background:#b45309}
   .ok{color:#15803d;font-weight:700} .bad{color:#b91c1c;font-weight:600}
   .note{color:var(--mut);font-size:12.5px}
+  .tbl{overflow-x:auto;color:var(--ink,#0f172a);font-size:13px}.tbl table{border-collapse:collapse;margin:4px 0;font-variant-numeric:tabular-nums}
+  .tbl th,.tbl td{padding:2px 7px;text-align:right;white-space:nowrap}.tbl thead th{font-size:12px}.tbl th.z{color:var(--z)}.tbl th.s{color:var(--s)}
+  .tbl tbody tr{cursor:pointer}.tbl tbody tr.on{background:#fef3c7}.tbl .sep{border-left:1px solid #cbd5e1}
   .rules{margin:5px 0;padding:6px 10px;background:#f8fafc;border:1px solid var(--line);border-left:3px solid var(--p3);border-radius:7px;font-size:12.5px;line-height:1.36}
   .rules ol{margin:3px 0 0;padding-left:17px} .rules li{margin:1px 0}
   .inspect{margin:5px 0;padding:7px 10px;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;font-size:12.8px;line-height:1.38}
@@ -115,7 +118,7 @@
     <a href="vezba-5.html">Presek · Vežba 5</a>
   </div>
   <div class="grp" id="gObj"><span>Osnove</span>
-    <button data-obj="tacka">Tačka</button><button data-obj="duz">Duž</button><button data-obj="piramida">Piramida</button>
+    <button data-obj="tacka">Tačka</button><button data-obj="duz">Duž</button><button data-obj="kocka">Kocka</button><button data-obj="piramida">Piramida</button>
     <span style="margin-left:10px">Zadaci</span><span id="gZad" class="grp"></span></div>
   <div class="grp" id="gObjR" style="display:none"><span>Od lakšeg</span>
     <button data-obj="rot_tacka">1 · Tačka</button>
@@ -555,6 +558,9 @@ const ROT_META={
 const SIMPLE={
   tacka:{ime:'Tačka',pts:[[0,0,0]],edges:[],def:[3.5,2.5,3.5]},
   duz:{ime:'Duž',pts:[[0,0,0],[-1,2,-2]],edges:[[0,1]],def:[3.5,1.5,3.5]},
+  kocka:{ime:'Kocka',pts:[[0,0,0],[2,0,0],[2,2,0],[0,2,0],[0,0,2],[2,0,2],[2,2,2],[0,2,2]],
+         edges:[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]],
+         hull:[[0,3,2,1],[4,5,6,7],[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7]],def:[1.8,1,0.8]},
   piramida:{ime:'Piramida',pts:[[0,0,0],[2,0,0],[2,2,0],[0,2,0],[1,1,2.4]],edges:[[0,1],[1,2],[2,3],[3,0],[0,4],[1,4],[2,4],[3,4]],
             hull:[[0,3,2,1],[0,1,4],[1,2,4],[2,3,4],[3,0,4]],def:[1.8,1,0.8]}
 };
@@ -1508,6 +1514,15 @@ function info(){
     const tl=hy(...sub(P[0],P[1])), l1=hy(c[0].x-c[1].x,c[0].y-c[1].y), l2=hy(c[0].x-c[1].x,c[0].z-c[1].z),
           l3=hy(c[0].t-c[1].t,c[0].h-c[1].h), l4=hy(c[0].r-c[1].r,c[0].s-c[1].s);
     x=`Dužina duži: prava ${f2(tl)} · u π1 ${f2(l1)} · u π2 ${f2(l2)}`+(fl.pt3?` · u π3 <b>${f2(l3)}</b>${Math.abs(l3-tl)<.005?' = prava veličina':''}`:'')+(fl.pt4?` · u π4 <b>${f2(l4)}</b>${l4<.005?' = duž se vidi kao tačka':''}`:'');
+  }else if(!vp&&!st.quiz.on&&fl.ord3&&P.length>2&&P.length<=12){
+    const do4=fl.ord4, L=st.O.lab;
+    const rows=C.map((c,i)=>{const a=F.pi1(c.x,-c.y),b=F.pi2(c.x,c.z),kk=K===1?a:b,dd=K===1?b:a,p3=F.pi3(c.t,c.h),p4=F.pi4(c.r,c.s);
+      const u=distPL(dd,[0,0,0],[1,0,0]),v=distPL(p3,F.pi3(0,0),F.pi3(1,0)),w=distPL(kk,F.pi3(0,0),F.pi3(1,0)),q=distPL(p4,F.pi4(0,0),F.pi4(1,0));
+      const cell=(val,show)=>show?f2(val):'<span class="note">·</span>';
+      return `<tr data-a="${i}" class="${i===st.act?'on':''}"><th>${L[i]}</th><td>${f2(u)}</td><td>→</td><td>${cell(v,fl.pt3)}</td>`+(do4?`<td class="sep">${f2(w)}</td><td>→</td><td>${cell(q,fl.pt4)}</td>`:'')+'</tr>';}).join('');
+    x=`<div class="tbl"><b>Tabela prenosa · svako teme ide istim pravilom</b><table><thead><tr><th>teme</th><th class="z">d(${PR(Dp)||'·'}, 1x2)</th><th></th><th class="z">d(‴, ${ax})</th>`+
+      (do4?`<th class="s sep">d(${PR(K)}, ${ax})</th><th></th><th class="s">d(⁗, 3x4)</th>`:'')+`</tr></thead><tbody>${rows}</tbody></table>`+
+      `<span class="note">${do4?'Za π4 rastojanje uzimaš iz π'+K+' (projekcija koja ispada), mereno od ose '+ax+'.':'Za π3 rastojanje uzimaš iz π'+Dp+' (projekcija koja ispada), mereno od ose 1x2.'} Klik na red bira teme.</span></div>`;
   }else if(vp&&B&&!st.vquiz.on){
     const V=visAll()[vp]||[]; let nv=0,nh=0,np=0;
     V.forEach(r=>r.length>1?np++:r[0][2]?nh++:nv++);
@@ -1712,6 +1727,7 @@ $('gSec').onclick=e=>{
 $('gObj').onclick=$('gObjR').onclick=e=>{const o=e.target.dataset.obj; if(o){st.k=0;resetObj(o);st.f=0;ui();}};
 document.querySelector('.bottom .card').addEventListener('click',e=>{
   const b=e.target.closest('button[data-goto]'); if(b){st.k=0;resetObj(b.dataset.goto);st.f=0;ui();}
+  const r=e.target.closest('tr[data-a]'); if(r)setAct(+r.dataset.a);
 });
 $('gBase').onclick=e=>{const b=+e.target.dataset.base; if(b&&(isRot()||!st.O.task)){st.base=b;resetObj(st.O.name);ui();}};
 $('mNav').onclick=e=>{const t=e.target.closest('button'); if(t)go(st.k+ +t.dataset.d);};
