@@ -298,4 +298,29 @@ for (const [name, z] of Object.entries(ZAD)) {
   console.log('8) prodor.html: 5000 pravih, prodori na pravoj i u ravni, ose i ordinale na crtezu, kvadranti; tabla P1(' + PT[0] + ') P2(' + PT[1] + ') P3(' + PT[2] + ') ' + KT + ' ' + JSON.stringify(m));
 }
 
+// 9) Oko 1-4: kamera upravno na ravan; projektor tacke se vidi kao tacka, a slika ravni je ista kao njen deo crteza (bez ogledala)
+{
+  const { eyeView, camScr } = new Function(blk('MATH') + '; return {eyeView,camScr};')();
+  let m = { proj: 0, crtez: 0, side: 0 }, N = 3000;
+  for (let i = 0; i < N; i++) {
+    const base = i % 2 ? 1 : 2;
+    const S = { base, A: [rnd(6, 8), base === 1 ? rnd(-4, -1) : rnd(1, 4)], th: rnd(-1.5, 3), B: [rnd(-1, 1), rnd(6, 8)], ps: rnd(-1.5, 1.5) };
+    const P = [rnd(0.5, 5), rnd(0.5, 5), rnd(0.5, 5)]; norm(S, [P]); const k = coords(S, P);
+    const F = frames(S, 0, 0, 0), G = frames(S, HP, HP, HP);
+    const pr = { 1: [k.x, -k.y], 2: [k.x, k.z], 3: [k.t, k.h], 4: [k.r, k.s] };
+    for (const pl of [1, 2, 3, 4]) {
+      const E = eyeView(S, pl), fn = 'pi' + pl, c = (v) => camScr(v, E.yaw, E.pitch, E.roll);
+      const d = c(sub(P, F[fn](...pr[pl])));
+      m.proj = Math.max(m.proj, Math.hypot(d[0], d[1]));
+      if (d[2] < -1e-9) m.side++; // oko je na strani predmeta: tacka je blize oku od svoje projekcije
+      for (const [a, b] of [[1, 0], [0, 1], [2.3, -1.7]]) {
+        const s = c(sub(F[fn](a, b), F[fn](0, 0))), g = sub(G[fn](a, b), G[fn](0, 0));
+        m.crtez = Math.max(m.crtez, Math.abs(s[0] - g[0]), Math.abs(s[1] - g[2]));
+      }
+    }
+  }
+  if (m.proj > 1e-9 || m.crtez > 1e-9 || m.side) bad('oko: ' + JSON.stringify(m));
+  console.log('9) Oko 1-4: ' + N + ' polozaja osa, oba lanca; projektor = tacka, slika = crtez ' + JSON.stringify(m));
+}
+
 console.log(fail ? `PADA (${fail})` : 'PROLAZI'); process.exit(fail ? 1 : 0);
