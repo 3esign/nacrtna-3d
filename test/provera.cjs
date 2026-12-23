@@ -483,4 +483,44 @@ for (const [name, z] of Object.entries(ZAD)) {
   console.log('13) vezba-9.html 3D: obaranje oko t1 (sarka miruje, krut pokret), rotacija oko ose kroz V, rasklapanje mreze (10 tacaka u ravni, 45 duzina = 2D mreza); Zasto i 3D opis za svih 11 koraka ' + JSON.stringify(m));
 }
 
+// 14) vezba-4.html 3D: ravni π3..π5 u prostoru su upravne na ravan koja ostaje; obaranje oko ose spusta svaku sliku tacno u tacku lista
+{
+  const th = fs.readFileSync(path.join(__dirname, '..', 'vezba-4.html'), 'utf8');
+  const W = new Function(th.split('//V4-BEGIN')[1].split('//V4-END')[0] + '; return {planes,frames3,img3,foot3,foldPt,VX,ANG0,dt3,b3,a3,m3,cr3};')();
+  const m = { okvir: 0, upravne: 0, osa: 0, zrak: 0, list: 0, obaranje: 0, sarka: 0, krut: 0, pravougaonik: 0, kompleta: 0 };
+  const d3 = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]), d2 = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
+  const sets = [W.ANG0]; for (let i = 0; i < 60; i++) sets.push({ 3: rnd(-180, 180), 4: rnd(-180, 180), 5: rnd(-180, 180) });
+  for (const ang of sets) {
+    const P = W.planes(ang), F = W.frames3(P); m.kompleta++;
+    // list ravni k iz tacke u prostoru (inverz okvira)
+    const sheetOf = (k, X) => { const f = F[k], p = P[k], t = W.dt3(W.b3(X, f.O), f.U), h = W.dt3(W.b3(X, f.O), f.E); return [p.o[0] + p.u[0] * t + p.nu[0] * h, p.o[1] + p.u[1] * t + p.nu[1] * h]; };
+    for (const n of [1, 2, 3, 4, 5]) {
+      const f = F[n], p = P[n];
+      m.okvir = Math.max(m.okvir, Math.abs(W.dt3(f.U, f.U) - 1), Math.abs(W.dt3(f.E, f.E) - 1), Math.abs(W.dt3(f.N, f.N) - 1), Math.abs(W.dt3(f.U, f.E)), Math.abs(W.dt3(f.U, f.N)), Math.abs(W.dt3(f.E, f.N)));
+      for (const v of W.VX) {
+        const X = W.img3(f, v), r = W.b3(v, X);
+        m.zrak = Math.max(m.zrak, Math.abs(W.dt3(r, f.U)), Math.abs(W.dt3(r, f.E)));         // zrak je upravan na ravan
+        m.list = Math.max(m.list, d2(sheetOf(n, X), p.img(v)));                                // 3D slika = tacka lista
+      }
+      if (n === 2) continue;
+      const k = f.k, fk = F[k];
+      m.upravne = Math.max(m.upravne, Math.abs(W.dt3(f.N, fk.N)));                             // πn ⊥ πk
+      m.osa = Math.max(m.osa, Math.abs(W.dt3(W.b3(f.O, fk.O), fk.N)), Math.abs(W.dt3(f.U, fk.N))); // osa lezi u πk
+      for (const v of W.VX) {
+        const X = W.img3(f, v), Y = W.foldPt(f, X, 1);
+        m.obaranje = Math.max(m.obaranje, Math.abs(W.dt3(W.b3(Y, fk.O), fk.N)), d2(sheetOf(k, Y), p.img(v)));   // oborena slika lezi u πk, tacno na listu
+        m.sarka = Math.max(m.sarka, d3(W.foldPt(f, W.foot3(f, v), .43), W.foot3(f, v)));                     // osa miruje
+        m.krut = Math.max(m.krut, Math.abs(d3(W.foldPt(f, X, .6), W.foot3(f, v)) - d3(X, W.foot3(f, v))));
+        // teme, slika u πk, podnozje na osi i slika u πn cine pravougaonik: |podnozje-slika_n| = |teme-slika_k|
+        const Xk = W.img3(fk, v), Fo = W.foot3(f, v);
+        m.pravougaonik = Math.max(m.pravougaonik, Math.abs(d3(Fo, X) - d3(v, Xk)), Math.abs(d3(Fo, Xk) - d3(v, X)), Math.abs(W.dt3(W.b3(X, Fo), W.b3(Xk, Fo))));
+      }
+    }
+  }
+  m.kompleta = 0;
+  if (Object.values(m).some(v => v > 1e-9)) bad('v4-3D: odstupanje ' + JSON.stringify(m));
+  { const t4 = th, n = (t4.split('const steps=[')[1].split('\n];')[0].match(/^ \{t:/gm) || []).length, h = JSON.parse(t4.split('const HINT4=')[1].split(';\n')[0]); if (h.length !== n) bad('vezba-4: HINT4 ' + h.length + ' a koraka ' + n); }
+  console.log('14) vezba-4.html 3D: ' + sets.length + ' kompleta uglova; π1..π5 kao okviri u prostoru, πn ⊥ πk, osa u πk, zrak ⊥ ravni, 3D slika = tacka lista, obaranje oko ose spusta sliku tacno na list (osa miruje, krut pokret), pravougaonik teme–slike–podnozje ' + JSON.stringify(m));
+}
+
 console.log(fail ? `PADA (${fail})` : 'PROLAZI'); process.exit(fail ? 1 : 0);

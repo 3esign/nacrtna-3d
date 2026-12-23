@@ -11,7 +11,8 @@ p{margin:.45em 0}.zad{font-size:15px}.chk{background:#eef7f4;border-left:4px sol
 svg{width:100%;display:block}svg text{font:.34px system-ui;paint-order:stroke;stroke:#fff;stroke-width:.06px;fill:#162e42}
 table{border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;margin-top:6px}td,th{border:1px solid #d5e0e4;padding:2px 6px;text-align:right}th{background:#f0f5f7}
 details{font-size:14px;margin-top:8px}label{display:flex;gap:8px;align-items:center}input[type=range]{flex:1}.tw{overflow-x:auto}
-figure.zoom{overflow-x:auto}figure.zoom svg{width:250%;max-width:none}figcaption .z{font-weight:400;font-size:13px;color:#4a6272;margin-left:6px}.why{background:#eef3fb;border-left:4px solid #286689;padding:6px 10px;border-radius:6px;font-size:14.5px;margin:.5em 0}.why p{margin:.35em 0}.why b:first-child{color:#286689}</style>
+figure.zoom{overflow-x:auto}figure.zoom svg{width:250%;max-width:none}figcaption .z{font-weight:400;font-size:13px;color:#4a6272;margin-left:6px}.why{background:#eef3fb;border-left:4px solid #286689;padding:6px 10px;border-radius:6px;font-size:14.5px;margin:.5em 0}.why p{margin:.35em 0}.why b:first-child{color:#286689}#c3{width:100%;height:min(72vw,560px);display:block;touch-action:pan-y;cursor:grab;border-radius:6px;background:#fbfdfe}.vw{display:flex;flex-wrap:wrap;gap:4px;margin:0 4px 6px}.vw button{padding:2px 9px;font-size:13px}.vw button.on{background:#162e42;color:#fff}
+.mot{display:flex;gap:8px;align-items:center;margin:6px 4px 0;font-size:13px;color:#4a6272}.mot input{flex:1;min-width:0}.mot button{padding:2px 12px}.g3{font-size:13.5px;color:#34505f;margin:6px 4px 0}#f3{margin:10px 0}</style>
 <a href="zadaci.html">← Svi zadaci</a><h1>Vežba IV · Transformacija tela, 2x3 → 3x4 → 4x5</h1>
 <p class="zad">Nacrtaj prvu projekciju tela zadatog drugom projekcijom i aksonometrijom, ako je telo udaljeno 1 cm od frontalnice F (π₂). Zatim nađi tražene transformacije: π₃ uz osu 2x3, π₄ uz 3x4 i π₅ uz 4x5. Mere su u cm.</p>
 <section aria-live="polite"><nav><button id="prev">← Nazad</button><strong id="count"></strong><button id="next">Dalje →</button></nav>
@@ -21,6 +22,11 @@ figure.zoom{overflow-x:auto}figure.zoom svg{width:250%;max-width:none}figcaption
 <label>ordinale 3→4 <input type="range" id="a4" min="-180" max="180" step="5"><output id="o4"></output></label>
 <label>ordinale 4→5 <input type="range" id="a5" min="-180" max="180" step="5"><output id="o5"></output></label>
 <button id="reset" style="margin-top:4px">Uglovi sa lista</button></details></section>
+<figure id="f3"><figcaption>3D · isti korak u prostoru<span class="z">vuci za okret</span></figcaption>
+<div class="vw" id="vw"><button data-v="koso" class="on">Koso</button><button data-v="spreda">Spreda = π₂</button><button data-v="odozgo">Odozgo = π₁</button><button data-v="norm" id="vnorm">Upravno na π₃</button></div>
+<canvas id="c3" role="img" aria-label="3D prikaz tela, ravni projekcija i transformacije"></canvas>
+<div class="mot" id="mot"><button id="playb" aria-label="Pusti pokret">▶</button><input type="range" id="msl" min="0" max="100" value="100" aria-label="Pokret"><span id="mlab"></span></div>
+<p class="g3" id="g3"></p></figure>
 <div class="grid"><div id="sheet"></div><div id="side"></div></div>
 <p style="font-size:13px;color:#4a6272">Pune linije su vidljive ivice, a isprekidane nevidljive. Vidljivost se računa za svaku projekciju posebno: tačka čija je slika u susednoj projekciji dalje od zajedničke ose bliža je oku.</p>
 <script>
@@ -64,6 +70,23 @@ function edgeRuns(pl,N=120){const img=VX.map(pl.img),cl=VX.map(pl.close),fimg=FA
       if(!cur||cur.hid!==hid){if(cur)runs.push(cur);cur={hid,t0:t,t1:t};}else cur.t1=t;}
     runs.push(cur);return {a,b,runs};});}
 const ANG0={3:35,4:-20,5:-100};
+// 3D okvir ravni n: O tacka ose, U pravac ose, E u ravni upravno na osu (ka slici), N normala.
+// Tacka lista ravni n je o + u·t + nu·h, a ista tacka u prostoru O + U·t + E·h. Fd: kuda E pada kad se ravan obori u ravan k koja ostaje.
+const a3=(p,q)=>p.map((v,i)=>v+q[i]),m3=(p,k)=>p.map(v=>v*k),b3=(p,q)=>p.map((v,i)=>v-q[i]),dt3=(p,q)=>p[0]*q[0]+p[1]*q[1]+p[2]*q[2],cr3=(p,q)=>[p[1]*q[2]-p[2]*q[1],p[2]*q[0]-p[0]*q[2],p[0]*q[1]-p[1]*q[0]];
+function frames3(P){
+  const F={1:{n:1,k:2,O:[0,0,0],U:[1,0,0],E:[0,1,0],N:[0,0,1]},2:{n:2,O:[0,0,0],U:[1,0,0],E:[0,0,1],N:[0,1,0]}};
+  const vec=(k,w)=>a3(m3(F[k].U,d2(w,P[k].u)),m3(F[k].E,d2(w,P[k].nu))),pt=(k,s)=>a3(F[k].O,vec(k,s2(s,P[k].o)));
+  F[1].Fd=vec(2,P[1].nu);
+  for(const n of [3,4,5]){const p=P[n],k=p.k,O=pt(k,p.o),U=vec(k,p.u),Nk=F[k].N;
+    let best=VX[0];for(const v of VX)if(Math.abs(p.h(v))>Math.abs(p.h(best)))best=v;
+    const E=m3(Nk,Math.sign(p.h(best))*Math.sign(dt3(b3(best,O),Nk)));
+    F[n]={n,k,j:p.j,O,U,E,N:cr3(U,E),Fd:vec(k,p.nu)};}
+  return F;}
+// slika temena u ravni (upravna projekcija), podnozje na osi i obaranje oko ose u ravan k (s = 0..1, cetvrt kruga)
+const tOf=(f,v)=>dt3(b3(v,f.O),f.U),hOf=(f,v)=>dt3(b3(v,f.O),f.E);
+const img3=(f,v)=>a3(f.O,a3(m3(f.U,tOf(f,v)),m3(f.E,hOf(f,v)))),foot3=(f,v)=>a3(f.O,m3(f.U,tOf(f,v)));
+function foldPt(f,X,s){const th=s*Math.PI/2*Math.sign(dt3(f.Fd,cr3(f.U,f.E))),r=b3(X,f.O),c=Math.cos(th),sn=Math.sin(th);
+  return a3(f.O,a3(a3(m3(r,c),m3(cr3(f.U,r),sn)),m3(f.U,dt3(f.U,r)*(1-c))));}
 //V4-END
 const $=id=>document.getElementById(id);
 const BL='#286689',GR='#077867',OR='#c0541a',PU='#6b46c1',GY='#9aa9b2',INK='#203849',COLN={1:'#286689',2:'#286689',3:'#0d9488',4:'#7c3aed',5:'#c0541a'};
@@ -117,6 +140,7 @@ function render(){
  count.textContent=(step+1)+' / '+steps.length;title.textContent=s.t;explain.innerHTML=s.e+'<div class="why"><p><b>Zašto ovako?</b> '+WHY4[step]+'</p></div>'+(s.x?s.x():'');prev.disabled=step===0;next.disabled=step===steps.length-1;
  pills.innerHTML=steps.map((t,i)=>`<button class="${i===step?'on':''}" data-k="${i}" title="${t.t}">${i+1}</button>`).join('');
  history.replaceState(null,'','#k='+step);for(const n of [3,4,5]){$('a'+n).value=ang[n];$('o'+n).textContent=ang[n]+'°';}
+ show3();
 }
 function axo(){ // ortogonalna aksonometrija: oko spreda, zdesna i odozgo
  const w=[.55,1,.75],wl=Math.hypot(...w),W=w.map(v=>v/wl),u=[W[1],-W[0],0].map(v=>v/Math.hypot(W[1],W[0])),up=[u[1]*W[2]-u[2]*W[1],u[2]*W[0]-u[0]*W[2],u[0]*W[1]-u[1]*W[0]];
@@ -128,6 +152,84 @@ function axo(){ // ortogonalna aksonometrija: oko spreda, zdesna i odozgo
  return `<figure><figcaption>Aksonometrija</figcaption><svg viewBox="${[Math.min(...xs)-m,Math.min(...ys)-m,Math.max(...xs)-Math.min(...xs)+2*m,Math.max(...ys)-Math.min(...ys)+2*m].map(v=>+v.toFixed(2)).join(' ')}" role="img" aria-label="Aksonometrijski prikaz tela">${o.join('')}</svg></figure>`;
 }
 
+// ===== 3D prikaz =====
+const HINT4=["Telo stoji ispred zida π₂. Sivi zraci idu od svakog temena upravno na zid. Prednje teme 1 i zadnje A leže na istom zraku, pa im je slika na zidu ista tačka: 1=A. Zato se iz same π₂ ne vidi koliko je telo daleko od zida.","Zraci sada padaju na pod π₁. Ljubičasta duž u prostoru je udaljenost zadnjeg temena H od zida: tačno 1 cm. Ista duž se vidi na podu, od H′ do ose 1x2. Teme, slika na zidu, podnožje na osi i slika na podu čine pravougaonik, a naspramne stranice su mu jednake. Zato se 1 cm nanosi u π₁. Pokret obara pod oko ose 1x2 u ravan zida i tako nastaje list sa dve projekcije.","Nova ravan π₃ stoji upravno na zid, kroz osu 2x3. Zraci ka π₃ su paralelni sa zidom. Teme, slika na zidu, podnožje na osi i slika u π₃ čine pravougaonik koji je upravan na osu. Njegova stranica na zidu je ordinala, i zato je ordinala upravna na 2x3. Dugme „Upravno na π₃“ gleda tačno u novu ravan.","Iste boje znače istu dužinu. Teme–zid u prostoru, H′–osa 1x2 na podu i slika u π₃–osa 2x3 su tri iste duži. Sve tri su udaljenost temena od π₂. Zato rastojanje uzimaš iz π₁ i nanosiš u π₃. Pokret obara π₃ oko 2x3 u ravan zida. Tada su π₂ i π₃ običan list, a ordinala je prava upravna na osu.","π₄ stoji upravno na π₃, kroz osu 3x4. Zraci ka π₄ su paralelni sa π₃, pa je ordinala u π₃ upravna na 3x4. Pod i zid su sada samo pozadina.","Ista slika, korak dalje. Teme–π₃ u prostoru, slika u π₂–osa 2x3 i slika u π₄–osa 3x4 su tri iste duži, jer su sve tri udaljenost od π₃. Zato rastojanje dolazi iz π₂, a ne iz π₁. Pokret obara π₄ oko 3x4 u ravan π₃.","π₅ stoji upravno na π₄, kroz osu 4x5. Zraci ka π₅ su paralelni sa π₄, pa je ordinala u π₄ upravna na 4x5.","Udaljenost od π₄ vidi se tri puta: u prostoru, u π₃ od ose 3x4 i u π₅ od ose 4x5. Pokret obara π₅ oko 4x5 u ravan π₄. Dugme „Upravno na π₅“ pokazuje istu sliku kao list, samo zaokrenutu."];
+const MOT4={1:'obaranje π₁ u π₂',3:'obaranje π₃ u π₂',5:'obaranje π₄ u π₃',7:'obaranje π₅ u π₄'};
+const VIEW={koso:[.75,.42],spreda:[0,0],odozgo:[0,Math.PI/2]};
+let yaw=VIEW.koso[0],pitch=VIEW.koso[1],ms=1,animId=0,shown3=-1,G3=null,vmode='koso';
+const rgba=(hex,a)=>'rgba('+[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)).join(',')+','+a+')';
+const P3=p=>{const c=Math.cos(yaw),s=Math.sin(yaw),x1=p[0]*c-p[1]*s,y1=p[0]*s+p[1]*c,cp=Math.cos(pitch),sp=Math.sin(pitch);return [x1,p[2]*cp-y1*sp,y1*cp+p[2]*sp];};
+const lerp3=(A,B,t)=>a3(A,m3(b3(B,A),t));
+// koja ravan je nova u koraku, koja ostaje (k) i koja se zamenjuje (j)
+function cfg3(){const s=steps[step],n=s.tr||s.ax||(step===1?1:2),f=G3.F[n];return {n,k:f.k,j:f.j,img:step<2||!!s.tr,fold:!!MOT4[step]};}
+function prep3(){const P=planes(ang),F=frames3(P),R={};for(const n of [1,2,3,4,5])R[n]=edgeRuns(P[n],80);G3={P,F,R};}
+function scene3(s){
+ const {F,R}=G3,c=cfg3(),PG=[],LN=[],DT=[],EX=[15,0],EXC=[PU,OR],SH=new Set(steps[step].show);
+ const poly=(pts,col,a)=>PG.push({pts,col:rgba(col,a)}),line=(a,b,col,w=1.6,dash=null)=>LN.push({a,b,col,w,dash}),dot=(p,t,col=INK,r=3)=>DT.push({p,t,col,r});
+ const DSH=[5,4],DOT=[2,3];
+ // ravan kao pravougaonik oko slike tela: t po osi, h od ose ka slici
+ const panel=n=>{const f=F[n],ts=VX.map(v=>tOf(f,v)),hs=VX.map(v=>hOf(f,v)),t0=Math.min(...ts)-1,t1=Math.max(...ts)+1,h1=Math.max(...hs)+1,
+   P=(t,h)=>a3(f.O,a3(m3(f.U,t),m3(f.E,h)));return {q:[P(t0,0),P(t1,0),P(t1,h1),P(t0,h1)],a:[P(t0-.4,0),P(t1+.4,0)]};};
+ const drawImg=(n,map,al,w=1.7)=>{for(const e of R[n])for(const r of e.runs){const A=map(VX[e.a]),B=map(VX[e.b]);line(lerp3(A,B,r.t0),lerp3(A,B,r.t1),rgba(COLN[n],al),w,r.hid?DSH:null);}};
+ const axName=n=>n===1?'1x2':F[n].k+'x'+n;
+ // pod i zid
+ const fl=SH.has(1)||c.n===1,em=n=>n===c.n||n===c.k||n===c.j;
+ poly([[-1,0,0],[8,0,0],[8,7,0],[-1,7,0]],'#7d95a3',fl&&em(1)?.1:.04);
+ poly([[-1,0,0],[8,0,0],[8,0,5],[-1,0,5]],'#5d8fb5',em(2)?.1:.04);
+ line([-1.4,0,0],[8.4,0,0],INK,1.3);dot([8.4,0,0],'1x2',INK,0);dot([7.6,6.6,0],'π₁',GY,0);dot([-.6,0,4.6],'π₂',GY,0);
+ // telo
+ FAC.forEach(f=>poly(f.map(i=>VX[i]),BL,.12));EDG.forEach(([a,b])=>line(VX[a],VX[b],BL,2.2));
+ dot(VX[0],'1',BL,2.6);dot(VX[8],'A',BL,2.6);dot(VX[15],'H',BL,2.6);
+ // prikazane ravni i slike u njima
+ for(const n of [1,2,3,4,5]){const show=SH.has(n)&&(n!==c.n||c.img)||(n===2&&step===0);if(!show&&n!==c.n)continue;if(c.n>=4&&!em(n)&&n!==1&&n!==2)continue;
+   const f=F[n],al=em(n)?.95:.3;
+   if(n>=3){const p=panel(n);poly(p.q,COLN[n],em(n)?.1:.04);line(p.a[0],p.a[1],INK,em(n)?1.8:1);dot(p.a[1],axName(n),INK,0);dot(lerp3(p.q[1],p.q[2],.55),'π'+'₁₂₃₄₅'[n-1],COLN[n],0);}
+   if(show&&(em(n)||c.n<=3))drawImg(n,v=>img3(f,v),al);}
+ // zraci ka novoj ravni
+ const fn=F[c.n];VX.forEach(v=>line(v,img3(fn,v),rgba('#7f8f99',.55),1,DOT));
+ // pravougaonik teme – slika u πk – podnozje na osi – slika u πn, za primere H i 1
+ if(c.n!==2)EX.forEach((i,m)=>{const v=VX[i],fk=F[c.k],X=img3(fn,v),Xk=img3(fk,v),Fo=foot3(fn,v),col=EXC[m];
+   poly([v,Xk,Fo,X],col,.13);line(Xk,Fo,col,1.4,DSH);line(v,X,col,1.1,DOT);
+   line(v,Xk,col,3.2);line(Fo,X,col,3.2);dot(X,'',col,3);dot(Xk,'',col,3);
+   if(c.img){dot(lerp3(Fo,X,.5),f2(hOf(fn,v)),col,0);
+     if(c.j){const fj=F[c.j],Xj=img3(fj,v),fa=F[Math.max(c.j,c.k)],Fj=foot3(fa,v);poly([v,Xj,Fj,Xk],col,.07);line(Xj,Fj,col,3.2);line(Xk,Fj,col,1.1,DSH);line(v,Xj,col,1,DOT);dot(Xj,'',col,3);}}});
+ // obaranje nove ravni oko ose u ravan koja ostaje
+ if(c.fold&&s>0){const fo=X=>foldPt(fn,X,s);
+   if(c.n>=3){const p=panel(c.n);poly(p.q.map(fo),COLN[c.n],.16);}else poly([[-1,0,0],[8,0,0],[8,7,0],[-1,7,0]].map(fo),'#7d95a3',.12);
+   drawImg(c.n,v=>fo(img3(fn,v)),1,2);
+   EX.forEach((i,m)=>{const X=img3(fn,VX[i]);for(let q=0;q<16;q++)line(foldPt(fn,X,q/16*s),foldPt(fn,X,(q+1)/16*s),EXC[m],1.2,DOT);dot(fo(X),'',EXC[m],3);});
+   if(s>=.999){const fk=F[c.k];VX.forEach((v,i)=>{const e=EX.indexOf(i);line(img3(fk,v),fo(img3(fn,v)),e<0?rgba('#7f8f99',.7):EXC[e],e<0?1:2,e<0?DSH:null);});}}
+ return {PG,LN,DT};
+}
+function draw3(){
+ const cv=c3,W=cv.clientWidth,H=cv.clientHeight,dpr=devicePixelRatio||1;if(!W||!H||!G3)return;
+ if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);}
+ const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
+ const sc=scene3(ms),pts=[];
+ for(const S of [scene3(0),scene3(1),sc]){S.PG.forEach(p=>pts.push(...p.pts));S.LN.forEach(l=>pts.push(l.a,l.b));}
+ const pr=pts.map(P3),xs=pr.map(p=>p[0]),ys=pr.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+ const k=Math.min((W-36)/(x1-x0||1),(H-36)/(y1-y0||1)),ox=W/2-k*(x0+x1)/2,oy=H/2+k*(y0+y1)/2,S=p=>{const q=P3(p);return [ox+k*q[0],oy-k*q[1],q[2]];};
+ sc.PG.map(p=>({p,z:p.pts.reduce((s,q)=>s+P3(q)[2],0)/p.pts.length})).sort((a,b)=>a.z-b.z).forEach(({p})=>{g.beginPath();p.pts.map(S).forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.closePath();g.fillStyle=p.col;g.fill();});
+ g.lineCap='round';sc.LN.forEach(l=>{const a=S(l.a),b=S(l.b);g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.strokeStyle=l.col;g.lineWidth=l.w;g.setLineDash(l.dash||[]);g.stroke();});
+ g.setLineDash([]);g.lineJoin='round';g.font='600 13px system-ui';
+ sc.DT.forEach(d=>{const p=S(d.p);if(d.r){g.beginPath();g.arc(p[0],p[1],d.r,0,7);g.fillStyle=d.col;g.fill();}
+  if(d.t){g.lineWidth=3;g.strokeStyle='#fff';g.strokeText(d.t,p[0]+5,p[1]-5);g.fillStyle=d.col;g.fillText(d.t,p[0]+5,p[1]-5);}});
+}
+// pogled upravno na novu ravan: oko je sa strane tela, gleda niz normalu
+function normView(){const c=cfg3(),f=G3.F[c.n],cen=VX.reduce((s,v)=>a3(s,m3(v,1/16)),[0,0,0]),D=m3(f.N,Math.sign(dt3(b3(cen,f.O),f.N))||1);return [Math.atan2(D[0],D[1]),Math.asin(Math.max(-1,Math.min(1,D[2])))];}
+function setView(v){vmode=v;if(v==='norm')[yaw,pitch]=normView();else if(VIEW[v])[yaw,pitch]=VIEW[v];vw.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));}
+function setMs(v){ms=v;msl.value=Math.round(v*100);mlab.textContent=(MOT4[step]||'')+' '+Math.round(v*100)+' %';draw3();}
+function play(){cancelAnimationFrame(animId);if(matchMedia('(prefers-reduced-motion: reduce)').matches){setMs(1);return;}const t0=performance.now(),D=2600,Hd=1000;const f=t=>{const e=t-t0,v=e<D?e/D:e<D+Hd?1:Math.max(0,1-(e-D-Hd)/D);setMs(v*v*(3-2*v));if(e<2*D+Hd)animId=requestAnimationFrame(f);};animId=requestAnimationFrame(f);}
+function show3(){prep3();const c=cfg3();g3.textContent=HINT4[step];mot.style.display=MOT4[step]?'flex':'none';
+ vnorm.style.display=c.n>=3?'':'none';vnorm.textContent='Upravno na π'+'₁₂₃₄₅'[c.n-1];if(vmode==='norm'){if(c.n>=3)setView('norm');else [yaw,pitch]=VIEW.koso;}
+ if(shown3!==step){shown3=step;cancelAnimationFrame(animId);if(MOT4[step]){setMs(0);play();}else setMs(1);}else draw3();}
+msl.oninput=()=>{cancelAnimationFrame(animId);setMs(msl.value/100);};
+playb.onclick=()=>{setMs(0);play();};
+vw.onclick=e=>{const v=e.target.dataset.v;if(!v)return;setView(v);draw3();};
+{let dr=null;c3.onpointerdown=e=>{dr=[e.clientX,e.clientY];c3.setPointerCapture(e.pointerId);c3.style.cursor='grabbing';};
+ c3.onpointermove=e=>{if(!dr)return;yaw-=(e.clientX-dr[0])*.01;pitch=Math.max(-Math.PI/2,Math.min(Math.PI/2,pitch+(e.clientY-dr[1])*.01));dr=[e.clientX,e.clientY];vmode='';vw.querySelectorAll('button').forEach(b=>b.classList.remove('on'));draw3();};
+ c3.onpointerup=c3.onpointercancel=()=>{dr=null;c3.style.cursor='grab';};}
+addEventListener('resize',draw3);
 for(const n of [3,4,5])$('a'+n).oninput=e=>{ang[n]=+e.target.value;render();};
 reset.onclick=()=>{ang={...ANG0};render();};
 pills.onclick=e=>{const k=e.target.dataset.k;if(k!==undefined){step=+k;render();}};
