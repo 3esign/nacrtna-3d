@@ -456,4 +456,31 @@ for (const [name, z] of Object.entries(ZAD)) {
   console.log('12) vezba-4.html: ' + sets.length + ' kompleta uglova, π1-π5 ortogonalne, π3⊥π2, π4⊥π3, π5⊥π4, ordinale ⊥ osi, rastojanje iz zamenjene projekcije, vidljivost = zrak kroz telo ' + JSON.stringify(m));
 }
 
+// 13) vezba-9.html 3D: obaranje, rotacija i rasklapanje u prostoru zavrsavaju tacno u tackama 2D crteza
+{
+  const th = fs.readFileSync(path.join(__dirname, '..', 'vezba-9.html'), 'utf8');
+  const Q = new Function(th.split('//V9-BEGIN')[1].split('//V9-END')[0] + '; return {A,B,C,V,cut,folded,Tz0,rot,net,fold3,rot3,unfold3,TX,TY,TZ,sub,cross,dot,len};')();
+  const d3 = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1], (p[2] || 0) - (q[2] || 0)), d2 = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
+  const m = { obaranje: 0, sarka: 0, krut: 0, rotacija: 0, ravna: 0, mreza: 0, sredina: 0 };
+  // obaranje: Tz -> Tz0, I..III -> I0..III0 u π1, tacke na t1 miruju, rastojanja se cuvaju za svako s
+  m.obaranje = Math.max(d3(Q.fold3(Q.TZ, 1), [Q.Tz0[0], Q.Tz0[1], 0]), ...Q.cut.map((c, i) => d3(Q.fold3(c.Q, 1), [Q.folded[i][0], Q.folded[i][1], 0])));
+  m.sarka = Math.max(d3(Q.fold3(Q.TX, .37), Q.TX), d3(Q.fold3(Q.TY, .81), Q.TY));
+  for (const s of [.2, .5, .9]) m.krut = Math.max(m.krut, Math.abs(d3(Q.fold3(Q.cut[0].Q, s), Q.fold3(Q.cut[2].Q, s)) - d3(Q.cut[0].Q, Q.cut[2].Q)));
+  // obaranje ide preko gornje strane (z > 0) u toku, a ne kroz pod
+  if (!(Q.fold3(Q.TZ, .5)[2] > 0)) bad('v9-3D: obaranje prolazi ispod poda');
+  // rotacija oko ose kroz V: kraj = Ar, I -> Ir, visina se cuva
+  [Q.A, Q.B, Q.C].forEach((P, i) => { const R = Q.rot[i]; m.rotacija = Math.max(m.rotacija, d3(Q.rot3(P, 1), R.R), d3(Q.rot3(Q.cut[i].Q, 1), R.Qr), Math.abs(Q.rot3(Q.cut[i].Q, .4)[2] - Q.cut[i].Q[2])); });
+  // rasklapanje: na kraju svih 10 tacaka su u jednoj ravni i sve medjusobne duzine su kao u 2D mrezi
+  const u = Q.unfold3(1, 1), K = ['V', 'A1', 'B', 'C', 'A2', 'Ab', 'I1', 'II', 'III', 'I2'];
+  const nrm = Q.cross(Q.sub(u.B, u.V), Q.sub(u.C, u.V)), nl = Q.len(nrm);
+  K.forEach(k => m.ravna = Math.max(m.ravna, Math.abs(Q.dot(nrm, Q.sub(u[k], u.V)) / nl)));
+  for (const a of K) for (const b of K) m.mreza = Math.max(m.mreza, Math.abs(d3(u[a], u[b]) - d2(Q.net[a], Q.net[b])));
+  // u toku rasklapanja strane ostaju krute (VA i AB ne menjaju duzinu)
+  const h = Q.unfold3(.5, .5); m.sredina = Math.max(Math.abs(d3(h.V, h.A1) - d3(Q.V, Q.A)), Math.abs(d3(h.A1, h.B) - d3(Q.A, Q.B)), Math.abs(d3(h.Ab, h.C) - d3(Q.A, Q.C)));
+  if (Object.values(m).some(v => v > 1e-9)) bad('v9-3D: odstupanje ' + JSON.stringify(m));
+  for (const k of ['WHY', 'HINT']) { const n = (th.split('const ' + k + '=[')[1] || '').split('];')[0].split(/^ '/m).length - 1; if (n !== 11) bad('v9: ' + k + ' ima ' + n + ' stavki umesto 11'); }
+  { const t4 = fs.readFileSync(path.join(__dirname, '..', 'vezba-4.html'), 'utf8'), w = JSON.parse(t4.split('const WHY4=')[1].split(';\n')[0]), n = (t4.split('const steps=[')[1].split('\n];')[0].match(/^ \{t:/gm) || []).length; if (w.length !== n) bad('vezba-4: Zasto ' + w.length + ' a koraka ' + n); }
+  console.log('13) vezba-9.html 3D: obaranje oko t1 (sarka miruje, krut pokret), rotacija oko ose kroz V, rasklapanje mreze (10 tacaka u ravni, 45 duzina = 2D mreza); Zasto i 3D opis za svih 11 koraka ' + JSON.stringify(m));
+}
+
 console.log(fail ? `PADA (${fail})` : 'PROLAZI'); process.exit(fail ? 1 : 0);
