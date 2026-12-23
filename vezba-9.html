@@ -9,11 +9,11 @@ p{margin:.45em 0}.zad{font-size:15px}.chk{background:#eef7f4;border-left:4px sol
 .pills{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}.pills button{padding:2px 9px;font-size:13px}.pills button.on{background:#162e42;color:#fff}
 svg{width:100%;display:block;touch-action:manipulation}svg text{font:.42px system-ui;paint-order:stroke;stroke:#fff;stroke-width:.12px;fill:#162e42}svg text.s{font-size:.34px}
 .legend{font-size:13px;color:#4a6272}.warn{background:#fff6ea;border-left:4px solid #a95416;padding:6px 10px;border-radius:6px;font-size:14.5px}
-figure.zoom{overflow-x:auto}figure.zoom svg{width:250%;max-width:none}figcaption .z{font-weight:400;font-size:13px;color:#4a6272;margin-left:6px}.why{background:#eef3fb;border-left:4px solid #286689;padding:6px 10px;border-radius:6px;font-size:14.5px;margin:.5em 0}.why p{margin:.35em 0}.why p:first-child>b:first-child{color:#286689}
+figcaption .z{font-weight:400;font-size:13px;color:#4a6272;margin-left:6px}.why{background:#eef3fb;border-left:4px solid #286689;padding:6px 10px;border-radius:6px;font-size:14.5px;margin:.5em 0}.why p{margin:.35em 0}.why p:first-child>b:first-child{color:#286689}
 #c3{width:100%;height:min(72vw,560px);display:block;touch-action:pan-y;cursor:grab;border-radius:6px;background:#fbfdfe}.vw{display:flex;flex-wrap:wrap;gap:4px;margin:0 4px 6px}.vw button{padding:2px 9px;font-size:13px}.vw button.on{background:#162e42;color:#fff}
 .pk{list-style:none;padding:0;margin:.5em 0}.pk li{border:1px solid #d5e0e4;border-radius:8px;padding:6px 10px;margin:4px 0;cursor:pointer;opacity:.6}.pk li.done{opacity:.9}.pk li.on{opacity:1;border-color:#077867;border-width:2px;background:#f4fbf9;cursor:default}.pk li b.n{display:inline-block;min-width:1.7em;color:#077867}.pk li.on p{margin:.35em 0}.hl{background:#ffe98a;padding:0 3px;border-radius:3px}.tw{overflow-x:auto}.tb{border-collapse:collapse;font-size:14px;margin:.4em 0}.tb th,.tb td{border:1px solid #d5e0e4;padding:3px 7px;text-align:left;white-space:nowrap;font-variant-numeric:tabular-nums}.tb th{background:#f1f6f8}
 .mot{display:flex;gap:8px;align-items:center;margin:6px 4px 0;font-size:13px;color:#4a6272}.mot input{flex:1;min-width:0}.mot button{padding:2px 12px}.g3{font-size:13.5px;color:#34505f;margin:6px 4px 0}</style>
-<div id="oblasti"></div><script src="oblasti.js"></script><h1>Vežba 9 · Presek i mreža kose piramide</h1>
+<div id="oblasti"></div><script src="oblasti.js"></script><script src="zum.js"></script><h1>Vežba 9 · Presek i mreža kose piramide</h1>
 <p class="zad"><b>Zadatak 1.</b> Kosa trostrana piramida ima osnovu A(1; 1; 0), B(6; 1; 0), C(3; 5; 0) u π₁ i vrh V(8; 6; 5). Ravan T(10; 9; 5) zadata je odsečcima na osama. Odredi presek piramide i ravni T sa vidljivošću i pravu veličinu preseka. Zatim nacrtaj mrežu piramide i ucrtaj presek na njoj. Mere su u cm.</p>
 <section aria-live="polite"><nav><button id="prev">← Nazad</button><strong id="count"></strong><button id="next">Dalje →</button></nav>
 <h2 id="title" style="margin:.4em 0 .2em"></h2><div id="explain"></div><div class="pills" id="pills"></div></section>
@@ -291,7 +291,7 @@ function sheet(){
      L(S1(R.R),[R.R[0],0],PU,.02,THIN);L(S2(V),[R.R[0],0],PU,.06);D(S1(R.R),names[i]+'<tspan baseline-shift="sub" font-size=".28">r</tspan>′',.1,[.45,-.15,.45][i],PU,'s');D([R.R[0],0],names[i]+'<tspan baseline-shift="sub" font-size=".28">r</tspan>″',[.1,.12,-.72][i],[.45,.45,.45][i],PU,'s');
      const q=cut[i].Q;L(S2(q),S2(R.Qr),PU,.025,THIN);D(S2(R.Qr),ids[i]+'<tspan baseline-shift="sub" font-size=".28">r</tspan>″',.12,-.12,PU,'s');});}
  const vb=[-1.4,-6.2,19.6,step>=5?18.2:16];
- return `<figure class="${ZOOM?'zoom':''}"><figcaption>Crtež · π₁ i π₂<span class="z">${ZOOM?'dodirni crtež za manje':'dodirni crtež za uvećanje'}</span></figcaption><svg viewBox="${vb.join(' ')}" role="img" aria-label="Crtež, ${steps[step][0]}">${hlo.join('')}${o.join('')}</svg></figure>`;
+ return `<figure><figcaption>Crtež · π₁ i π₂</figcaption><svg data-zum="list" viewBox="${vb.join(' ')}" role="img" aria-label="Crtež, ${steps[step][0]}">${hlo.join('')}${o.join('')}</svg></figure>`;
 }
 function netFig(){
  const o=[],xy=p=>p.map(v=>+v.toFixed(3)).join(' '),n=net;
@@ -308,7 +308,7 @@ function netFig(){
  D(n.V,'V',-.15,-.25);D(n.A1,'A',.15,.2);D(n.B,'B',.15,.3);D(n.C,'C',-.45,.4);D(n.A2,'A',-.5,.1);
  const all=[n.V,...fan,n.Ab],xs=all.map(p=>p[0]),ys=all.map(p=>p[1]),m=1;
  const vb=[Math.min(...xs)-m,Math.min(...ys)-m,Math.max(...xs)-Math.min(...xs)+2*m,Math.max(...ys)-Math.min(...ys)+2*m];
- return `<figure class="${ZOOM?'zoom':''}"><figcaption>Mreža piramide u pravoj veličini<span class="z">${ZOOM?'dodirni crtež za manje':'dodirni crtež za uvećanje'}</span></figcaption><svg viewBox="${vb.map(v=>+v.toFixed(2)).join(' ')}" role="img" aria-label="Mreža, ${steps[step][0]}">${o.join('')}</svg></figure>`;
+ return `<figure><figcaption>Mreža piramide u pravoj veličini</figcaption><svg data-zum="mreza" viewBox="${vb.map(v=>+v.toFixed(2)).join(' ')}" role="img" aria-label="Mreža, ${steps[step][0]}">${o.join('')}</svg></figure>`;
 }
 function render(){const s=steps[step];count.textContent=(step+1)+' / '+steps.length+(step===2?' · potez '+(pk+1)+'/5':'');title.textContent=s[0];
  explain.innerHTML=s[1]+(step===2?pkList():'<div class="why">'+WHY[step].replace('<p>','<p><b>Zašto ovako?</b> ')+'</div>')+(typeof s[2]==='function'?s[2]():s[2]);views.innerHTML=step>=9?netFig()+sheet():sheet();show3();
@@ -319,6 +319,5 @@ const fwd=()=>{if(step===2&&pk<4)pk++;else if(step<steps.length-1){step++;pk=0;}
 prev.onclick=back;next.onclick=fwd;
 explain.onclick=e=>{const li=e.target.closest('li[data-p]');if(li&&step===2&&+li.dataset.p!==pk){pk=+li.dataset.p;render();}};
 addEventListener('keydown',e=>{if(e.key==='ArrowRight')fwd();if(e.key==='ArrowLeft')back();});
-let ZOOM=false;document.addEventListener('click',e=>{if(e.target.closest('svg')&&e.target.closest('figure')&&!e.target.closest('.grid > div:last-child')){ZOOM=!ZOOM;render();}});
 render();
 </script></html>

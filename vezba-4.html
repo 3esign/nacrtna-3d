@@ -11,9 +11,9 @@ p{margin:.45em 0}.zad{font-size:15px}.chk{background:#eef7f4;border-left:4px sol
 svg{width:100%;display:block}svg text{font:.34px system-ui;paint-order:stroke;stroke:#fff;stroke-width:.06px;fill:#162e42}
 table{border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;margin-top:6px}td,th{border:1px solid #d5e0e4;padding:2px 6px;text-align:right}th{background:#f0f5f7}
 details{font-size:14px;margin-top:8px}label{display:flex;gap:8px;align-items:center}input[type=range]{flex:1}.tw{overflow-x:auto}
-figure.zoom{overflow-x:auto}figure.zoom svg{width:250%;max-width:none}figcaption .z{font-weight:400;font-size:13px;color:#4a6272;margin-left:6px}.why{background:#eef3fb;border-left:4px solid #286689;padding:6px 10px;border-radius:6px;font-size:14.5px;margin:.5em 0}.why p{margin:.35em 0}.why b:first-child{color:#286689}#c3{width:100%;height:min(72vw,560px);display:block;touch-action:pan-y;cursor:grab;border-radius:6px;background:#fbfdfe}.vw{display:flex;flex-wrap:wrap;gap:4px;margin:0 4px 6px}.vw button{padding:2px 9px;font-size:13px}.vw button.on{background:#162e42;color:#fff}
+figcaption .z{font-weight:400;font-size:13px;color:#4a6272;margin-left:6px}.why{background:#eef3fb;border-left:4px solid #286689;padding:6px 10px;border-radius:6px;font-size:14.5px;margin:.5em 0}.why p{margin:.35em 0}.why b:first-child{color:#286689}#c3{width:100%;height:min(72vw,560px);display:block;touch-action:pan-y;cursor:grab;border-radius:6px;background:#fbfdfe}.vw{display:flex;flex-wrap:wrap;gap:4px;margin:0 4px 6px}.vw button{padding:2px 9px;font-size:13px}.vw button.on{background:#162e42;color:#fff}
 .mot{display:flex;gap:8px;align-items:center;margin:6px 4px 0;font-size:13px;color:#4a6272}.mot input{flex:1;min-width:0}.mot button{padding:2px 12px}.g3{font-size:13.5px;color:#34505f;margin:6px 4px 0}#f3{margin:10px 0}</style>
-<div id="oblasti"></div><script src="oblasti.js"></script><h1>Vežba IV · Transformacija tela, 2x3 → 3x4 → 4x5</h1>
+<div id="oblasti"></div><script src="oblasti.js"></script><script src="zum.js"></script><h1>Vežba IV · Transformacija tela, 2x3 → 3x4 → 4x5</h1>
 <p class="zad">Nacrtaj prvu projekciju tela zadatog drugom projekcijom i aksonometrijom, ako je telo udaljeno 1 cm od frontalnice F (π₂). Zatim nađi tražene transformacije: π₃ uz osu 2x3, π₄ uz 3x4 i π₅ uz 4x5. Mere su u cm.</p>
 <section aria-live="polite"><nav><button id="prev">← Nazad</button><strong id="count"></strong><button id="next">Dalje →</button></nav>
 <h2 id="title" style="margin:.4em 0 .2em"></h2><div id="explain"></div><div class="pills" id="pills"></div>
@@ -135,7 +135,7 @@ function render(){
    tab=`<figure><figcaption>Prenos u π${n}</figcaption><div class="tw"><table><thead><tr><th>tačka</th><th>d(π${j}, ${ax})</th><th>d(π${n}, ${k}x${n})</th></tr></thead><tbody>`+
      VX.map((v,i)=>`<tr><td style="text-align:center">${NM[i]}</td><td>${f2(p.h(v))}</td><td>${f2(Math.abs(d2(s2(p.img(v),p.o),p.nu)))}</td></tr>`).join('')+`</tbody></table></div><p style="font-size:13px">Obe kolone moraju biti iste. Ljubičasto je primer za H, narandžasto za 1.</p></figure>`;}
  const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),m=1.2,vb=[Math.min(...xs,-1.6)-m,Math.min(...ys)-m,Math.max(...xs,9)-Math.min(...xs,-1.6)+2*m,Math.max(...ys)-Math.min(...ys)+2*m];
- sheet.innerHTML=`<figure class="${ZOOM?'zoom':''}"><figcaption>Crtež<span class="z">${ZOOM?'dodirni crtež za manje':'dodirni crtež za uvećanje'}</span></figcaption><svg viewBox="${vb.map(v=>+v.toFixed(2)).join(' ')}" role="img" aria-label="Crtež, ${s.t}">${o.join('')}</svg></figure>`;
+ sheet.innerHTML=`<figure><figcaption>Crtež</figcaption><svg data-zum="list" viewBox="${vb.map(v=>+v.toFixed(2)).join(' ')}" role="img" aria-label="Crtež, ${s.t}">${o.join('')}</svg></figure>`;
  side.innerHTML=axo()+tab;
  count.textContent=(step+1)+' / '+steps.length;title.textContent=s.t;explain.innerHTML=s.e+'<div class="why"><p><b>Zašto ovako?</b> '+WHY4[step]+'</p></div>'+(s.x?s.x():'');prev.disabled=step===0;next.disabled=step===steps.length-1;
  pills.innerHTML=steps.map((t,i)=>`<button class="${i===step?'on':''}" data-k="${i}" title="${t.t}">${i+1}</button>`).join('');
@@ -149,7 +149,7 @@ function axo(){ // ortogonalna aksonometrija: oko spreda, zdesna i odozgo
  for(const e of edgeRuns(pl))for(const r of e.runs){const A=img[e.a],B=img[e.b],p=t=>[A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t];o.push(`<path d="M${xy(p(r.t0))}L${xy(p(r.t1))}" stroke="${BL}" stroke-width=".05" fill="none"${r.hid?' stroke-dasharray=".15 .1"':''}/>`);}
  const c=img.reduce((s,p)=>[s[0]+p[0]/16,s[1]+p[1]/16],[0,0]);img.forEach((p,i)=>{const d=s2(p,c),l=Math.hypot(...d);o.push(`<text x="${p[0]+d[0]/l*.3-.1}" y="${p[1]+d[1]/l*.3+.12}">${NM[i]}</text>`);});
  const xs=img.map(p=>p[0]),ys=img.map(p=>p[1]),m=.8;
- return `<figure><figcaption>Aksonometrija</figcaption><svg viewBox="${[Math.min(...xs)-m,Math.min(...ys)-m,Math.max(...xs)-Math.min(...xs)+2*m,Math.max(...ys)-Math.min(...ys)+2*m].map(v=>+v.toFixed(2)).join(' ')}" role="img" aria-label="Aksonometrijski prikaz tela">${o.join('')}</svg></figure>`;
+ return `<figure><figcaption>Aksonometrija</figcaption><svg data-zum="akso" viewBox="${[Math.min(...xs)-m,Math.min(...ys)-m,Math.max(...xs)-Math.min(...xs)+2*m,Math.max(...ys)-Math.min(...ys)+2*m].map(v=>+v.toFixed(2)).join(' ')}" role="img" aria-label="Aksonometrijski prikaz tela">${o.join('')}</svg></figure>`;
 }
 
 // ===== 3D prikaz =====
@@ -235,6 +235,5 @@ reset.onclick=()=>{ang={...ANG0};render();};
 pills.onclick=e=>{const k=e.target.dataset.k;if(k!==undefined){step=+k;render();}};
 prev.onclick=()=>{step--;render()};next.onclick=()=>{step++;render()};
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='ArrowRight'&&step<steps.length-1){step++;render()}if(e.key==='ArrowLeft'&&step>0){step--;render()}});
-let ZOOM=false;document.addEventListener('click',e=>{if(e.target.closest('svg')&&e.target.closest('figure')&&!e.target.closest('.grid > div:last-child')){ZOOM=!ZOOM;render();}});
 render();
 </script></html>

@@ -4,7 +4,7 @@
 <style>
 *{box-sizing:border-box}body{margin:0 auto;max-width:1000px;padding:20px;font:16px/1.5 system-ui;color:#162e42;background:#f7fafb}a{color:#096858}h1{font-size:clamp(24px,4vw,38px);margin:.4em 0}section,figure{background:white;border:1px solid #bacbd1;border-radius:10px;padding:14px;margin:12px 0}nav{display:flex;justify-content:space-between;align-items:center}button{font:inherit;padding:6px 12px}p{margin:.5em 0}.views{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:10px}svg{width:100%;display:block}text{font:4px system-ui;paint-order:stroke;stroke:white;stroke-width:1px}figcaption{font-weight:650}
 </style>
-<div id="oblasti"></div><script src="oblasti.js"></script><h1>Vežba 5 · Presek piramide</h1>
+<div id="oblasti"></div><script src="oblasti.js"></script><script src="zum.js"></script><h1>Vežba 5 · Presek piramide</h1>
 <p>A(0; 0; 5), B(7; 0; 7), C(11; 0; 2), D(3; 0; 0), S(14; 7; 12). Ravan T(19; 7; 12) zadata je odsečcima na koordinatnim osama. Odredi obe projekcije preseka i njegovu pravu veličinu.</p>
 <section aria-live="polite"><nav><button id="prev">← Nazad</button><strong id="count"></strong><button id="next">Dalje →</button></nav><h2 id="title"></h2><p id="explain"></p></section><div class="views" id="views"></div>
 <script>
@@ -40,7 +40,7 @@ function diagram(top){
  if(step>=4)poly(cut.map(project),green);
  if(step>=3)cut.slice(0,step===3?1:4).forEach((p,i)=>dot(project(p),ids[i]+suffix,[0,-1.2,.6,.6][i],[-.7,1.4,.9,1.2][i]));
  if(step===5&&top){const folded=cut.map(unfold);line(project(cut[0]),folded[0].end,orange,'1 1');dot(folded[0].foot,'H');poly(folded.map(f=>f.end),green);folded.forEach((f,i)=>dot(f.end,ids[i]+'₀',i===3?-2:.5,i%2?1.5:-.7))}
- return '<figure><figcaption>'+(top?'Osnova · π₁':'Nacrt · π₂')+'</figcaption><svg role="img" aria-label="'+(top?'Osnova':'Nacrt')+', '+steps[step][0]+'" viewBox="-10 '+(top?'-10':'-57')+' 98 '+(top&&step===5?100:67)+'">'+out.join('')+'</svg></figure>';
+ return '<figure><figcaption>'+(top?'Osnova · π₁':'Nacrt · π₂')+'</figcaption><svg data-zum="'+(top?'osnova':'nacrt')+'" role="img" aria-label="'+(top?'Osnova':'Nacrt')+', '+steps[step][0]+'" viewBox="-10 '+(top?'-10':'-57')+' 98 '+(top&&step===5?100:67)+'">'+out.join('')+'</svg></figure>';
 }
 function render(){count.textContent=(step+1)+' / '+steps.length;title.textContent=steps[step][0];explain.textContent=steps[step][1];views.innerHTML=diagram(false)+diagram(true);prev.disabled=step===0;next.disabled=step===steps.length-1}
 prev.onclick=()=>{step--;render()};next.onclick=()=>{step++;render()};render();

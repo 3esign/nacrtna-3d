@@ -547,4 +547,45 @@ for (const [name, z] of Object.entries(ZAD)) {
   console.log('16) prodor.html: podrazumevano potez po potez, pod-koraci k.s u redu koraka, tekuci potez na vrhu kartice');
 }
 
+// 17) zum.js: zum i pomeranje 2D crteza na vezbama — pogled uvek unutar crteza, isti odnos strana, tacka pod prstom miruje, „Ceo crtež“ = polazni viewBox
+{
+  const e0 = fail, zs = fs.readFileSync(path.join(__dirname, '..', 'zum.js'), 'utf8');
+  const Z = new Function(zs.split('//ZUM-MATH-BEGIN')[1].split('//ZUM-MATH-END')[0] + '; return {KMAX,fit,toView,zoomAt,panBy};')();
+  const m = { unutra: 0, odnos: 0, tacka: 0, pan: 0, slobodnih: 0 }, N = 6000, EPS = 1e-9;
+  for (let i = 0; i < N; i++) {
+    const B = [rnd(-20, 5), rnd(-60, 5), rnd(8, 100), rnd(8, 100)];
+    let r = B.slice();
+    for (let j = 0; j < 6; j++) {
+      const fx = Math.random(), fy = Math.random(), f = rnd(.4, 3), px = r[0] + fx * r[2], py = r[1] + fy * r[3];
+      const q = j % 2 ? Z.panBy(B, r, rnd(-.6, .6), rnd(-.6, .6)) : Z.zoomAt(B, r, f, fx, fy);
+      m.unutra = Math.max(m.unutra, B[0] - q[0], B[1] - q[1], q[0] + q[2] - B[0] - B[2], q[1] + q[3] - B[1] - B[3]);
+      m.odnos = Math.max(m.odnos, Math.abs(q[3] / q[2] - B[3] / B[2]));
+      if (q[2] > B[2] * (1 + 1e-12) || q[2] < B[2] / Z.KMAX * (1 - 1e-12)) bad('zum van granica 1..' + Z.KMAX + ': ' + B[2] / q[2]);
+      // pogled koji ne dodiruje ivicu crteza nije pomeren stezanjem: tacka pod prstom mora ostati ista
+      const slobodan = q[0] > B[0] + EPS && q[1] > B[1] + EPS && q[0] + q[2] < B[0] + B[2] - EPS && q[1] + q[3] < B[1] + B[3] - EPS;
+      if (!(j % 2) && slobodan) { m.slobodnih++; m.tacka = Math.max(m.tacka, Math.abs(q[0] + fx * q[2] - px), Math.abs(q[1] + fy * q[3] - py)); }
+      r = q;
+    }
+    // pomeranje tamo pa nazad vraca isti pogled kad nema stezanja; pun pogled se ne moze pomeriti
+    const k = Z.zoomAt(B, B, 4, .5, .5), d = [rnd(-.3, .3), rnd(-.3, .3)], a = Z.panBy(B, Z.panBy(B, k, d[0], d[1]), -d[0], -d[1]);
+    m.pan = Math.max(m.pan, ...a.map((v, n) => Math.abs(v - k[n])), ...Z.panBy(B, B, d[0], d[1]).map((v, n) => Math.abs(v - B[n])));
+    const v = Z.toView(k), back = Z.fit(B, v); if (back.some((x, n) => Math.abs(x - k[n]) > 1e-9)) bad('fit(toView(r)) != r');
+    if (Z.zoomAt(B, k, 1 / 1000, .3, .7).some((x, n) => Math.abs(x - B[n]) > 1e-9)) bad('umanjenje do kraja ne vraca ceo crtez');
+  }
+  if (m.unutra > 1e-9) bad('pogled izlazi van crteza: ' + m.unutra);
+  if (m.odnos > 1e-9) bad('odnos strana pogleda se menja: ' + m.odnos);
+  if (m.tacka > 1e-9) bad('tacka pod prstom se pomera pri zumu: ' + m.tacka);
+  if (m.pan > 1e-9) bad('pomeranje nije povratno: ' + m.pan);
+  if (m.slobodnih < N) bad('premalo slobodnih pogleda za proveru tacke: ' + m.slobodnih);
+  const need = { 'vezba-9.html': ['list', 'mreza'], 'vezba-4.html': ['list', 'akso'], 'vezba-5.html': ["'+(top?'osnova':'nacrt')+'"] };
+  for (const [f, keys] of Object.entries(need)) {
+    const h = fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+    if (!h.includes('<script src="zum.js"></script>')) bad(f + ': ne ucitava zum.js');
+    for (const k of keys) if (!h.includes('<svg data-zum="' + k + '"')) bad(f + ': crtez bez data-zum="' + k + '"');
+    if (/ZOOM|figure\.zoom/.test(h)) bad(f + ': ostao stari prekidac uvecanja');
+  }
+  for (const t of ['data-z="-"', 'data-z="+"', 'data-z="0"', 'Ceo crtež', "'wheel'", "'pointerdown'", "'dblclick'", 'touch-action:pan-y', 'passive: false']) if (!zs.includes(t)) bad('zum.js: nedostaje ' + t);
+  if (fail === e0) console.log('17) zum.js: ' + N + ' crteza x 6 poteza; pogled unutar crteza, odnos strana isti, zum 1-' + Z.KMAX + 'x, tacka pod prstom miruje (' + m.slobodnih + ' slobodnih pogleda), pomeranje povratno; vezba-9/4/5 ucitavaju zum.js ' + JSON.stringify(m));
+}
+
 console.log(fail ? `PADA (${fail})` : 'PROLAZI'); process.exit(fail ? 1 : 0);
