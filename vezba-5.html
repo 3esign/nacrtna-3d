@@ -2,46 +2,278 @@
 <html lang="sr-Latn"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Vežba 5 · Presek piramide</title>
 <style>
-*{box-sizing:border-box}body{margin:0 auto;max-width:1000px;padding:20px;font:16px/1.5 system-ui;color:#162e42;background:#f7fafb}a{color:#096858}h1{font-size:clamp(24px,4vw,38px);margin:.4em 0}section,figure{background:white;border:1px solid #bacbd1;border-radius:10px;padding:14px;margin:12px 0}nav{display:flex;justify-content:space-between;align-items:center}button{font:inherit;padding:6px 12px}p{margin:.5em 0}.views{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:10px}svg{width:100%;display:block}text{font:4px system-ui;paint-order:stroke;stroke:white;stroke-width:1px}figcaption{font-weight:650}
+*{box-sizing:border-box}body{margin:0 auto;max-width:1400px;padding:16px;font:16px/1.5 system-ui;color:#162e42;background:#f7fafb}a{color:#096858}h1{font-size:clamp(22px,4vw,34px);margin:.3em 0}
+section,figure{background:white;border:1px solid #bacbd1;border-radius:10px;padding:12px 14px;margin:10px 0}figure{padding:8px}figcaption{font-weight:650;margin:0 4px 4px}
+nav{display:flex;justify-content:space-between;align-items:center;gap:8px}button{font:inherit;padding:6px 14px;border-radius:8px;border:1px solid #8aa;background:#fff;cursor:pointer}button:disabled{opacity:.4;cursor:default}
+p{margin:.45em 0}.zad{font-size:15px}
+svg{width:100%;display:block;touch-action:manipulation}svg text{font:.46px system-ui;paint-order:stroke;stroke:#fff;stroke-width:.13px;fill:#162e42}svg text.s{font-size:.38px}
+.legend{font-size:13px;color:#4a6272}figcaption .z{font-weight:400;font-size:13px;color:#4a6272;margin-left:6px}
+.tw{overflow-x:auto}.tb{border-collapse:collapse;font-size:14px;margin:.4em 0}.tb th,.tb td{border:1px solid #d5e0e4;padding:3px 7px;text-align:left;white-space:nowrap;font-variant-numeric:tabular-nums}.tb th{background:#f1f6f8}
 </style>
-<div id="oblasti"></div><script src="oblasti.js"></script><script src="zum.js"></script><h1>Vežba 5 · Presek piramide</h1>
-<p>A(0; 0; 5), B(7; 0; 7), C(11; 0; 2), D(3; 0; 0), S(14; 7; 12). Ravan T(19; 7; 12) zadata je odsečcima na koordinatnim osama. Odredi obe projekcije preseka i njegovu pravu veličinu.</p>
-<section aria-live="polite"><nav><button id="prev">← Nazad</button><strong id="count"></strong><button id="next">Dalje →</button></nav><h2 id="title"></h2><p id="explain"></p></section><div class="views" id="views"></div>
+<div id="oblasti"></div><script src="oblasti.js"></script><script src="zum.js"></script><script src="koraci.js"></script><script src="prostor.js"></script><h1>Vežba 5 · Presek piramide</h1>
+<p class="zad"><b>Zadatak.</b> Piramida ima osnovu A(0; 0; 5), B(7; 0; 7), C(11; 0; 2), D(3; 0; 0) i vrh S(14; 7; 12). Ravan T(19; 7; 12) zadata je odsečcima na koordinatnim osama. Odredi obe projekcije preseka i njegovu pravu veličinu. Mere su u cm.</p>
+<section aria-live="polite"><nav><button id="prev">← Nazad</button><strong id="count"></strong><button id="next">Dalje →</button></nav>
+<h2 id="title" style="margin:.4em 0 .2em"></h2><div id="explain"></div><div class="pills" id="pills"></div></section>
+<div class="dva"><div id="views"></div>
+<figure id="f3"><figcaption>3D · isti korak u prostoru<span class="z">vuci za okret</span></figcaption>
+<div class="vw" id="vw"><button data-v="koso" class="on">Koso</button><button data-v="spreda">Spreda = π₂</button><button data-v="odozgo">Odozgo = π₁</button></div>
+<canvas id="c3" role="img" aria-label="3D prikaz piramide, ravni T i pomoćnih konstrukcija"></canvas>
+<div class="mot" id="mot"><button id="playb" aria-label="Pusti pokret">▶</button><input type="range" id="msl" min="0" max="100" value="100" aria-label="Pokret"><span id="mlab"></span></div>
+<p class="g3" id="g3"></p></figure></div>
+<p class="legend">Plavo: piramida · narandžasto: ravan T i obaranje · zeleno: pomoćne konstrukcije i presek · ljubičasto: horizontala. Žuto: ono što crtaš u ovom potezu. Isprekidano: nevidljivo ili pomoćno.</p>
 <script>
-const base=[[0,0,5],[7,0,7],[11,0,2],[3,0,0]], apex=[14,7,12];
-const level=([x,y,z])=>x/19+y/7+z/12;
-const cut=base.map(p=>p.map((v,i)=>v+(apex[i]-v)*(1-level(p))/(level(apex)-level(p))));
-const steps=[
- ['Ucrtaj osnovu ABCD','Svako teme osnove ima y = 0. U nacrtu nanesi x i visinu z i poveži A–B–C–D–A. U osnovi sva četiri temena leže na osi x.'],
- ['Dodaj vrh S','Na projektoru x = 14 odmeri z = 12 iznad ose za S″ i y = 7 ispod ose za S′. Spoji obe projekcije vrha sa odgovarajućim temenima. Prikazane su sve konstruktivne ivice.'],
- ['Povuci tragove ravni T','Na osi x označi X(19; 0; 0). Spoji ga sa Z(0; 0; 12) u nacrtu za trag T₂, a sa Y(0; 7; 0) u osnovi za T₁.'],
- ['Nađi I na ivici AS','Kroz AS položi pomoćnu vertikalnu ravan. Njen horizontalni trag je prava A′S′, a vertikalni trag je projektor kroz A″. Njihovi preseci sa T₁ i T₂ daju dve tačke zajedničke prave pomoćne i sečne ravni. U nacrtu spoji njihove projekcije. Presek te prave sa A″S″ je I″. Spusti projektor do A′S′ za I′.'],
- ['Zatvori presek','Ponovi konstrukciju na BS, CS i DS za II, III i IV. U svakoj projekciji spoji I–II–III–IV–I. Svaka stranica tako pripada jednoj bočnoj strani piramide.'],
- ['Obori ravan oko T₁','Za svaku tačku P spusti iz P′ normalu na T₁ do stope H. Prava dužina HP je hipotenuza trougla sa katetama HP′ i visinom z tačke iz nacrta. Na istoj normali prenesi HP od H na drugu stranu traga. Spoji četiri oborene tačke redom. Prikazana je konstrukcija za I i ceo četvorougao u pravoj veličini.']
+//V5-BEGIN
+const A=[0,0,5],B=[7,0,7],C=[11,0,2],D=[3,0,0],S=[14,7,12],T=[19,7,12];
+const sub=(a,b)=>a.map((v,i)=>v-b[i]),add=(a,b)=>a.map((v,i)=>v+b[i]),mul=(a,k)=>a.map(v=>v*k),len=a=>Math.hypot(...a);
+const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const level=p=>p[0]/T[0]+p[1]/T[1]+p[2]/T[2];
+const base=[A,B,C,D],names=['A','B','C','D'],ids=['I','II','III','IV'];
+// prodor ivice PS kroz T: P + (S-P)t
+const pierce=P=>{const t=(1-level(P))/(level(S)-level(P));return {t,Q:add(P,mul(sub(S,P),t))};};
+const cut=base.map(pierce);
+// presek dve prave u ravni (p + s·d)
+const meet=(p,q,a,b)=>{const d1=sub(q,p),d2=sub(b,a),den=d1[0]*d2[1]-d1[1]*d2[0],s=((a[0]-p[0])*d2[1]-(a[1]-p[1])*d2[0])/den;return [p[0]+d1[0]*s,p[1]+d1[1]*s];};
+// pomocna ravan ⊥π1 kroz ivicu PS: prvi trag je P'S'. K = gde P'S' sece t1 (tacka na podu).
+// Drugi trag je ⊥ x kroz tacku gde P'S' sece osu x (ovde je to P', jer je osnova na zidu); k = gde on sece t2 (tacka na zidu).
+const aux=base.map(P=>{
+  const K=meet([P[0],P[1]],[S[0],S[1]],[T[0],0],[0,T[1]]),x0=meet([P[0],P[1]],[S[0],S[1]],[0,0],[1,0])[0];
+  return {K:[K[0],K[1],0],k:[x0,0,T[2]*(1-x0/T[0])]};
+});
+// obaranje oko t1 na stranu dalju od O
+const nT=[1/T[0],1/T[1]],nl=Math.hypot(...nT),nu=nT.map(v=>v/nl);
+const fold=P=>{const d=(1-(P[0]/T[0]+P[1]/T[1]))/nl,H=[P[0]+nu[0]*d,P[1]+nu[1]*d],R=Math.hypot(d,P[2]);return {H,P0:[H[0]+nu[0]*R,H[1]+nu[1]*R],d,R};};
+const folded=cut.map(c=>fold(c.Q).P0);
+const Tz0=fold([0,0,T[2]]).P0;                                          // t2° = Tx Tz0
+// horizontala kroz P: h' || t1 do ose x (N'), N'' na t2, N0 na t2° (|TxN0| = |TxN''|), h0 || t1 kroz N0
+const horiz=P=>{const N1=[P[0]+P[1]*T[0]/T[1],0],N2=[N1[0],T[2]*(1-N1[0]/T[0])],r=Math.hypot(T[0]-N2[0],N2[1]);
+  const w=sub(Tz0,[T[0],0]),u=w.map(v=>v/Math.hypot(...w));return {N1,N2,N0:[T[0]+u[0]*r,u[1]*r],r};};
+// afinitet: stranica preseka u tlocrtu i njena oborena slika seku se na t1
+const affin=[0,1,2,3].map(i=>meet(cut[i].Q,cut[(i+1)%4].Q,folded[i],folded[(i+1)%4]));
+const secPV=[0,1,2,3].map(i=>len(sub(cut[i].Q,cut[(i+1)%4].Q)));
+// vidljivost konveksne piramide: strana je vidljiva ako joj spoljna normala gleda ka oku (π1: +z, π2: +y)
+const P5=[A,B,C,D,S],G=mul(P5.reduce((a,b)=>add(a,b)),.2);
+const faces=[[0,1,2,3],[4,0,1],[4,1,2],[4,2,3],[4,3,0]].map(f=>{const P=f.map(i=>P5[i]);let n=cross(sub(P[1],P[0]),sub(P[2],P[0]));if(dot(n,sub(P[0],G))<0)n=mul(n,-1);return {f,n};});
+const faceVis=(fi,view)=>faces[fi].n[view===1?2:1]>1e-12;
+const EDGES=[[0,1],[1,2],[2,3],[3,0],[4,0],[4,1],[4,2],[4,3]];
+const edgeVis=(e,view)=>faces.some((F,fi)=>F.f.includes(e[0])&&F.f.includes(e[1])&&faceVis(fi,view));
+// stranica preseka I-II lezi na strani SAB (indeks 1), II-III na SBC (2), III-IV na SCD (3), IV-I na SDA (4)
+const secFace=[1,2,3,4];
+// 3D pokret: okret tacke p oko ose (O, u) za ugao f (Rodrigues); obaranje = okret oko t1 dok Tz ne padne u Tz0 (s = 0..1)
+const unit=a=>mul(a,1/len(a));
+const rotAx=(p,O,u,f)=>{const v=sub(p,O),c=Math.cos(f),s=Math.sin(f);return add(O,add(add(mul(v,c),mul(cross(u,v),s)),mul(u,dot(u,v)*(1-c))));};
+const TX=[T[0],0,0],TY=[0,T[1],0],TZ=[0,0,T[2]],uT=unit(sub(TY,TX));
+const foldAng=(()=>{const H=add(TX,mul(uT,dot(uT,sub(TZ,TX)))),a=sub(TZ,H),b=sub([Tz0[0],Tz0[1],0],H);return Math.atan2(dot(uT,cross(a,b)),dot(a,b));})();
+const fold3=(P,s)=>rotAx(P,TX,uT,foldAng*s);
+//V5-END
+const f2=v=>(Math.round(v*100)/100).toFixed(2).replace('.',','),pt=(p,n=2)=>'('+p.slice(0,n).map(f2).join('; ')+')';
+const BL='#286689',OR='#c0541a',GR='#077867',PU='#6b46c1',GY='#9aa9b2',INK='#203849',YL='#ffd54a';
+const S1=p=>[p[0],p[1]],S2=p=>[p[0],-p[2]],mix=(a,b,t)=>add(mul(a,1-t),mul(b,t));
+const affOn=[0,1,2,3].filter(k=>affin[k][0]>-1&&affin[k][0]<20.5&&affin[k][1]>-1&&affin[k][1]<19);
+let step=0,pk=0;
+const STEPS=[
+ ['Osnova piramide','Sve četiri tačke osnove imaju y = 0. To znači da osnova leži na samom zidu π₂.'],
+ ['Vrh S i ivice','Vrh S(14; 7; 12) je 7 cm ispred zida i 12 cm iznad poda.'],
+ ['Tragovi ravni T','Brojevi T(19; 7; 12) kažu gde ravan seče tri ose.'],
+ ['Prodor ivice AS — tačka I','Tražiš tačku u kojoj ivica AS probija ravan T. Na crtežu se ne vidi odmah, pa do nje ideš u pet malih poteza.'],
+ ['Prodori BS, CS i DS — tačke II, III i IV','Isti postupak još tri puta. Menja se samo ivica.'],
+ ['Presek i vidljivost','Četiri prodora su temena preseka. Spoji ih, pa odluči šta se vidi.'],
+ ['Oboren drugi trag t₂⁰','Presek je u kosoj ravni, pa je na obe slike skraćen. Zato ravan T obaraš na pod, kao vrata oko šarke t₁.'],
+ ['Obaranje tačke I','Četiri poteza: paralelno, upravno, paralelno, upravno.'],
+ ['Prava veličina preseka','Još tri tačke, pa spajanje i provera.']];
+//V5-POT-BEGIN
+// potez = [naslov, sta crtas, zasto]
+const POT=[
+[
+ ['Osnova na zidu','Iznad ose x nanesi <span class="hl">A″(0; 5), B″(7; 7), C″(11; 2) i D″(3; 0)</span>. Prvi broj meriš udesno, drugi naviše. Spoji ih redom A–B–C–D–A.','Sve četiri tačke su na samom zidu. Zato je ovaj četvorougao već u pravoj veličini.'],
+ ['Osnova gledana odozgo','Iz svake tačke spusti ordinalu na osu x. Tamo su <span class="hl">A′, B′, C′ i D′</span>.','Odozgo se zid vidi kao jedna linija, a ta linija je osa x. Sve što je na zidu pada na nju. A′ pada baš u O. D′ i D″ su ista tačka, jer D leži na samoj osi.']],
+[
+ ['Vrh S','Na x = 14 povuci ordinalu. Na njoj označi <span class="hl">S″</span> 12 cm iznad ose i <span class="hl">S′</span> 7 cm ispod ose.','Iznad ose crtaš visinu z. Ispod ose crtaš rastojanje od zida y. Obe slike iste tačke su na istoj ordinali, jer imaju isto x.'],
+ ['Ivice u nacrtu','Spoji <span class="hl">S″</span> sa A″, B″, C″ i D″.','Ivica je duž između dva temena. Njena slika spaja slike ta dva temena.'],
+ ['Ivice u tlocrtu','Spoji <span class="hl">S′</span> sa A′, B′, C′ i D′.','Isto pravilo, samo gledano odozgo. Sada imaš celu piramidu u obe slike.']],
+[
+ ['Tri tačke na osama','Na osi x označi <span class="hl">T<sub>x</sub></span> na 19. Na ordinali kroz O označi <span class="hl">T<sub>y</sub></span> 7 cm ispod ose i <span class="hl">T<sub>z</sub></span> 12 cm iznad ose.','Ravan seče osu x na 19, osu y na 7 i osu z na 12. Te tri tačke su sigurno u ravni.'],
+ ['Prvi trag t₁','Spoji T<sub>x</sub> i T<sub>y</sub>. To je <span class="hl">t₁</span>.','T<sub>x</sub> i T<sub>y</sub> su i u ravni T i na podu. Prava kroz njih je mesto gde ravan udara u pod.'],
+ ['Drugi trag t₂','Spoji T<sub>x</sub> i T<sub>z</sub>. To je <span class="hl">t₂</span>.','T<sub>x</sub> i T<sub>z</sub> su i u ravni T i na zidu. Prava kroz njih je mesto gde ravan udara u zid.']],
+[
+ ['Pomoćna ravan α kroz AS','Produži tlocrt ivice <span class="hl">A′S′</span> preko oba kraja. To je prvi trag α₁. Iz A′, gde α₁ seče osu x, povuci <span class="hl">α₂</span> upravno na osu, naviše.','Zamisli uspravan karton koji stoji na podu tačno iznad A′S′. Ivica AS je u tom kartonu. Odozgo se karton vidi kao jedna linija, pa ne crtaš ništa novo, samo produžiš A′S′. Uspravna ravan ima drugi trag upravan na osu x.'],
+ ['Tačka K₁ na podu','Gde α₁ seče t₁, to je <span class="hl">K₁′</span>. Ordinalom se popni do ose x. Tu je <span class="hl">K₁″</span>.','K₁ je i u kartonu α i u ravni T. To je prva zajednička tačka. Leži na podu, pa joj je nacrt na osi x.'],
+ ['Tačka 1 na zidu','Gde α₂ seče t₂, to je <span class="hl">1″</span>. Ovde pada baš u T<sub>z</sub>. Njen tlocrt 1′ je na osi x, u A′.','Tačka 1 je druga zajednička tačka kartona i ravni T. Leži na zidu, pa joj je tlocrt na osi x. U T<sub>z</sub> pada samo zato što A ima x = 0.'],
+ ['Presečnica p','Spoji 1″ i K₁″. To je <span class="hl">p″</span>. U tlocrtu ne crtaš ništa, jer p′ leži na A′S′.','Dve ravni se seku po pravoj. Za pravu su dovoljne dve tačke, a imaš ih: 1 i K₁. Cela prava p leži u ravni T.'],
+ ['Tačka I','Gde p″ seče A″S″, to je <span class="hl">I″</span>. Iz I″ spusti ordinalu do A′S′. Tu je <span class="hl">I′</span>.','Ivica AS i prava p su u istom kartonu, pa se seku. Ta tačka je na ivici i u ravni T. To je prodor I.']],
+[
+ ['Ivica BS → tačka II','Produži B′S′ do t₁: to je K₂′, a K₂″ je na osi x. Iz B′ idi uspravno do t₂: to je 2″. Spoji 2″ i K₂″. Gde ta linija seče B″S″, to je <span class="hl">II″</span>. Ordinalom spusti <span class="hl">II′</span> na B′S′.','Postupak je isti kao za AS. II je vrlo blizu B, jer je B skoro u samoj ravni T. Uvećaj crtež dugmetom + da ih razdvojiš.'],
+ ['Ivica CS → tačka III','Produži C′S′ do t₁: to je K₃′, a K₃″ je na osi x. Iz C′ idi uspravno do t₂: to je 3″. Spoji 3″ i K₃″. Gde ta linija seče C″S″, to je <span class="hl">III″</span>. Ordinalom spusti <span class="hl">III′</span> na C′S′.','Opet uspravan karton kroz ivicu, pa dve zajedničke tačke, pa presek. Ništa novo, samo druga ivica.'],
+ ['Ivica DS → tačka IV','Produži D′S′ do t₁: to je K₄′, a K₄″ je na osi x. Iz D′ idi uspravno do t₂: to je 4″. Spoji 4″ i K₄″. Gde ta linija seče D″S″, to je <span class="hl">IV″</span>. Ordinalom spusti <span class="hl">IV′</span> na D′S′.','D leži na osi x, pa karton kreće baš iz D′ = D″. Sada imaš sva četiri temena preseka.']],
+[
+ ['Presek u nacrtu','Spoji <span class="hl">I″–II″–III″–IV″–I″</span>.','I i II su na istoj strani piramide, SAB, i obe su u ravni T. Zato je duž I–II mesto gde ravan seče tu stranu. Spajaš samo susede, nikad kroz telo.'],
+ ['Presek u tlocrtu','Spoji <span class="hl">I′–II′–III′–IV′–I′</span>.','Ista četiri temena, samo gledana odozgo.'],
+ ['Šta se vidi','U nacrtu isprekidaj <span class="hl">A″B″, B″C″, S″B″</span> i stranice I″II″ i II″III″. U tlocrtu isprekidaj <span class="hl">S′D′</span> i stranice III′IV′ i IV′I′.','Spreda vidiš samo strane okrenute ka tebi: SCD i SDA. Odozgo vidiš samo strane okrenute nagore: SAB i SBC. Linija na strani koju ne vidiš crta se isprekidano.']],
+[
+ ['Normala iz O','Iz O povuci pravu upravnu na t₁ i produži je daleko preko t₁.','T<sub>z</sub> je tačno iznad O. Kad se vrata okreću oko šarke, senka tačke ide pravo, upravno na šarku.'],
+ ['Luk iz T<sub>x</sub>','Zabodi šestar u T<sub>x</sub> i otvori ga do T<sub>z</sub>. Povuci <span class="hl">luk</span> do normale.','T<sub>x</sub> je na šarki i ne miče se. Zato je T<sub>z</sub> jednako daleko od T<sub>x</sub> i pre i posle obaranja.'],
+ ['T<sub>z</sub>⁰ i t₂⁰','Gde luk seče normalu, to je <span class="hl">T<sub>z</sub>⁰</span>. Spoji T<sub>x</sub> i T<sub>z</sub>⁰. To je <span class="hl">t₂⁰</span>.','To je drugi trag kad ravan legne na pod. Na njemu ćeš meriti sve što je bilo na t₂.']],
+[
+ ['Horizontala h′','Kroz I′ povuci <span class="hl">h′</span> paralelno sa t₁, do ose x. Tu je <span class="hl">N′</span>.','Horizontala je prava u ravni T koja je svuda na istoj visini kao I. Takva prava ide paralelno sa podom, pa joj je tlocrt paralelan sa t₁.'],
+ ['Tačka N″','Iz N′ idi ordinalom naviše do t₂. Tu je <span class="hl">N″</span>.','N je mesto gde horizontala udara u zid. Sve što je i u ravni T i na zidu leži na t₂.'],
+ ['N⁰ i h⁰','Zabodi šestar u T<sub>x</sub> i otvori ga do N″. <span class="hl">Lukom</span> prenesi tu dužinu na t₂⁰. Tu je <span class="hl">N⁰</span>. Kroz N⁰ povuci <span class="hl">h⁰</span> paralelno sa t₁.','N je na t₂, pa pri obaranju pada na t₂⁰, jednako daleko od T<sub>x</sub>. Horizontala i posle obaranja ostaje paralelna sa šarkom.'],
+ ['Tačka I⁰','Iz I′ povuci pravu upravnu na t₁, do h⁰. Tu je <span class="hl">I⁰</span>.','Senka svake tačke ide upravno na šarku. I je na horizontali h, pa I⁰ mora biti na h⁰.']],
+[
+ ['II⁰, III⁰ i IV⁰','Ponovi ista četiri poteza za II, III i IV. Dobijaš <span class="hl">II⁰, III⁰ i IV⁰</span>.','Svaka tačka ima svoju horizontalu, a pravilo je isto: paralelno, upravno, paralelno, upravno.'],
+ ['Spoji oboreni presek','Spoji <span class="hl">I⁰–II⁰–III⁰–IV⁰–I⁰</span>. To je presek u pravoj veličini.','Obaranje je okretanje, a okretanje ne menja dužine. Ovaj četvorougao smeš da meriš lenjirom.'],
+ ['Provera','Produži II′III′ i II⁰III⁰. Moraju se seći tačno na t₁. Isto važi za IV′I′ i IV⁰I⁰.','Stranica preseka negde probija pod, i ta tačka je na šarki t₁. Šarka se ne miče, pa kroz tu tačku prolaze obe slike iste stranice.']]
 ];
-const ids=['I','II','III','IV'], names=['A','B','C','D'];
-const norm=Math.hypot(1/19,1/7), n=[1/19/norm,1/7/norm];
-function unfold([x,y,z]){
- const d=(1-x/19-y/7)/norm, foot=[x+n[0]*d,y+n[1]*d];
- return {foot,end:foot.map((v,i)=>v+n[i]*Math.hypot(d,z))};
+//V5-POT-END
+const CHK=[
+ ()=>'<p class="chk">Prave dužine stranica osnove: AB = <b>'+f2(len(sub(A,B)))+'</b>, BC = <b>'+f2(len(sub(B,C)))+'</b>, CD = <b>'+f2(len(sub(C,D)))+'</b>, DA = <b>'+f2(len(sub(D,A)))+'</b>.</p>',
+ ()=>'<p class="chk">S′ i S″ su na istoj ordinali, na x = <b>14</b>. Ako nisu, jedna od njih je pogrešno naneta.</p>',
+ ()=>'<p class="chk">t₁ i t₂ se sastaju u T<sub>x</sub>, na osi x. T<sub>y</sub> i T<sub>z</sub> su na istoj ordinali, onoj kroz O.</p>',
+ p=>{const a=aux[0];return '<p class="chk">'+(p>=1?'K₁′ = <b>'+pt(a.K)+'</b>':'Kontrolni brojevi se pojavljuju uz potez.')+(p>=2?' · 1″ = T<sub>z</sub> (x <b>0</b>; z <b>12</b>)':'')+(p>=4?' · I = <b>'+pt(cut[0].Q,3)+'</b>':'')+'</p>';},
+ ()=>'<div class="tw"><table class="tb"><tr><th>Ivica</th><th>α₁</th><th>K na t₁</th><th>tačka na t₂</th><th>p″</th><th>prodor</th></tr>'+[0,1,2,3].map(i=>{const a=aux[i],n=names[i],m=i+1,s='₁₂₃₄'[i];return '<tr><td>'+n+'S</td><td>'+n+'′S′</td><td>K'+s+'′ '+pt(a.K)+'</td><td>'+m+'″ (x '+f2(a.k[0])+'; z '+f2(a.k[2])+')</td><td>'+m+'″K'+s+'″</td><td><b>'+ids[i]+'</b> '+pt(cut[i].Q,3)+'</td></tr>';}).join('')+'</table></div>',
+ ()=>{const v=(fi,w)=>faceVis(fi,w)?'vidljiva':'nevidljiva',r=w=>['SAB','SBC','SCD','SDA'].map((n,i)=>n+' '+v(i+1,w)).join(', ');return '<p class="chk">Spreda (π₂): '+r(2)+'. Odozgo (π₁): '+r(1)+'.</p>';},
+ ()=>'<p class="chk">Otvor šestara |T<sub>x</sub>T<sub>z</sub>| = <b>'+f2(Math.hypot(T[0],T[2]))+'</b> · T<sub>z</sub>⁰ = <b>'+pt(Tz0)+'</b></p>',
+ ()=>{const h=horiz(cut[0].Q);return '<p class="chk">N′ je na x = <b>'+f2(h.N1[0])+'</b> · N″ je na visini <b>'+f2(h.N2[1])+'</b>, isto kao I · I⁰ = <b>'+pt(folded[0])+'</b></p>';},
+ ()=>'<p class="chk">Stranice u pravoj veličini: I⁰II⁰ = <b>'+f2(secPV[0])+'</b>, II⁰III⁰ = <b>'+f2(secPV[1])+'</b>, III⁰IV⁰ = <b>'+f2(secPV[2])+'</b>, IV⁰I⁰ = <b>'+f2(secPV[3])+'</b>. Tačke: '+folded.map((p,i)=>ids[i]+'⁰ '+pt(p)).join(', ')+'.</p>'];
+const WHY=[
+ '<p>Crtež su dve slike istog tela. π₂ je zid i gledaš ga spreda: tu vidiš x i visinu z. π₁ je pod i gledaš ga odozgo: tu vidiš x i rastojanje od zida y. Pod se zatim obori oko ose x naniže, kao kad otvoriš knjigu. Zato je nacrt iznad ose, a tlocrt ispod. Obe slike iste tačke leže na jednoj ordinali, jer imaju isto x.</p><p>Ova osnova je posebna: leži na samom zidu. Zato je nacrt njena prava slika, a tlocrt joj se skupi na osu x.</p>',
+ '<p>Vrh je jedina tačka piramide koja nije na zidu. Tek sa njim tlocrt dobija oblik: četiri ivice se šire od ose x ka S′. U nacrtu je S″ desno gore, van osnove. To znači da je piramida kosa, nagnuta udesno i naviše.</p>',
+ '<p>Ravan je beskrajna, pa je na crtežu pokazuješ linijama u kojima udara u pod i u zid. To su tragovi. Oba traga se sastaju u T<sub>x</sub>, jer je to tačka ravni na samoj osi x. T<sub>y</sub> je ispod ose zato što je pod oboren naniže: ono što je u prostoru ispred zida, na crtežu ide nadole.</p>',
+ '<p>Pravilo je uvek isto. Kroz pravu postaviš pomoćnu ravan koja se u jednoj slici vidi kao linija. Nađeš presečnicu te ravni sa T. Pogledaš gde presečnica seče pravu.</p><p>Ovde je osnova na zidu, pa je zgodna pomoćna ravan uspravna na pod. Njen prvi trag je sam tlocrt ivice, a drugi trag kreće iz temena osnove, koje je već na osi x. Zato su K-tačke na t₁, tačke 1–4 na t₂, a presek tražiš u nacrtu.</p><p>U Vežbi 9 osnova je na podu, pa je tamo sve obrnuto: pomoćna ravan je upravna na zid, a presek se traži u tlocrtu. Ideja je ista.</p>',
+ '<p>Tri ponavljanja istog postupka. Dobra navika: završi jednu ivicu do kraja, pa tek onda počni sledeću. Tako se linije ne mešaju.</p><p>Tačka II je vrlo blizu B. Za B važi x/19 + z/12 = 0,95, a tačke ravni T imaju tačno 1. B je dakle skoro u samoj ravni, pa ivica BS probije ravan odmah na početku.</p>',
+ '<p>Stranicu preseka crtaš samo između tačaka na istoj strani piramide. Vidljivost zavisi od toga odakle gledaš. U nacrtu gledaš spreda, pa vidiš strane okrenute ka tebi. U tlocrtu gledaš odozgo, pa vidiš strane okrenute nagore.</p><p>Osnova je na zidu, iza tela. Zato su A″B″ i B″C″ sakrivene telom, a C″D″ i D″A″ su kontura i ostaju pune. Ista stranica preseka može biti puna u jednoj slici, a isprekidana u drugoj.</p>',
+ '<p>Da vidiš presek u pravoj veličini, oboriš celu ravan T na pod, kao vrata koja se zatvaraju. Šarka je t₁. Tačke na šarki se ne miču. Svaka druga tačka ide po krugu u ravni upravnoj na šarku, pa njena senka na podu ide po normali na t₁.</p><p>T<sub>z</sub> je iznad O, pa je T<sub>z</sub>⁰ na normali iz O. Rastojanje od T<sub>x</sub> se ne menja, pa ga prenosiš šestarom.</p>',
+ '<p>Za svaku tačku znaš pravac: normala iz tlocrta na t₁. Ne znaš koliko daleko. Zato koristiš pravu iz ravni T čiju oborenu sliku lako nađeš: horizontalu. Ona je paralelna sa t₁ i pre i posle obaranja. Njena tačka N na zidu leži na t₂, pa pada na t₂⁰.</p><p>Provera lenjirom: rastojanje od šarke do I⁰ jednako je hipotenuzi pravouglog trougla. Jedna kateta je rastojanje I′ od šarke, a druga visina z tačke I.</p>',
+ '<p>Tlocrt preseka i oboreni presek su dve slike istog ravnog četvorougla. Produžena stranica leži u T, pa probija pod u tački na t₁. Ta tačka je na šarki i ne miče se. Zato kroz nju prolaze i tlocrt stranice i njena oborena slika. To se zove afinitet sa osom t₁.</p><p>Ako se neki par ne seče na t₁, jedna od te dve tačke je pogrešno oborena. Na crtežu su obeležene dve provere koje staju na list.</p>'];
+const HINT=[
+ 'Plavi četvorougao je osnova. Leži na samom zidu π₂. Pritisni Odozgo: skupi se u liniju na osi x.',
+ 'Vrh S je ispred zida i iznad poda. Sive isprekidane linije ga spuštaju na pod (S′) i guraju na zid (S″). Dugmad Spreda i Odozgo pokazuju tačno tvoj nacrt i tlocrt.',
+ 'Narandžasti trougao je deo ravni T. Debele linije su tragovi: t₁ na podu i t₂ na zidu.',
+ 'Zelena traka je pomoćna ravan α: uspravan karton kroz ivicu AS. Pritisni Odozgo: karton se vidi kao linija A′S′. Žuto je ono što je upravo dodato.',
+ 'Četiri kartona, svaki kroz svoju ivicu. Tačke K su na podu, na t₁. Tačke 1–4 su na zidu, na t₂.',
+ 'Zeleni četvorougao je presek. Dugmad Spreda i Odozgo pokazuju ga kao na tvom crtežu.',
+ 'Klizač obara ravan T oko šarke t₁. Narandžasti luk je put tačke T<sub>z</sub>. Zelena isprekidana linija na podu je senka tog puta: normala iz O na t₁.',
+ 'Ljubičasta horizontala h ostaje paralelna sa t₁ tokom celog obaranja. N putuje sa zida na t₂⁰, a I po luku do I⁰.',
+ 'Oboreni četvorougao leži na podu u pravoj veličini. Crne tačke su na šarki: tu se seku stranica preseka i njena oborena slika.'];
+const MOT={6:'obaranje',7:'obaranje',8:'obaranje'};
+// ===== 3D scena =====
+const rgba=(hex,a)=>'rgba('+[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)).join(',')+','+a+')';
+function scene3(s){
+ const PG=[],LN=[],DT=[];
+ const poly=(pts,col,a)=>PG.push({pts,col:rgba(col,a)}),line=(a,b,col,w=1.6,dash=null)=>LN.push({a,b,col,w,dash}),tac=(p,t,col=INK,r=3.2)=>DT.push({p,t,col,r});
+ const path=(f,n,col,w,dash)=>{for(let j=0;j<n;j++)line(f(j/n),f((j+1)/n),col,w,dash);};
+ const fl=p=>[p[0],p[1],0],wl=p=>[p[0],0,p[2]],faint=a=>rgba(BL,a),DSH=[5,4],DOT=[2,3],fy=step>=6?20:10;
+ poly([[-.5,0,0],[21,0,0],[21,fy,0],[-.5,fy,0]],'#7d95a3',.09);
+ poly([[-.5,0,0],[21,0,0],[21,0,13.5],[-.5,0,13.5]],'#5d8fb5',.09);
+ line([-.5,0,0],[21.2,0,0],INK,1.3);line([0,0,0],[0,fy,0],GY,1);line([0,0,0],[0,0,13.5],GY,1);
+ tac([21.2,0,0],'x',INK,0);tac([0,0,0],'O',INK,2.2);tac([20.2,fy-.6,0],'π₁',GY,0);tac([20.2,0,12.7],'π₂',GY,0);
+ // telo: prvo samo osnova na zidu, pa vrh, pa cela piramida
+ const samoOsnova=step===0||(step===1&&pk===0);
+ if(samoOsnova){poly(base,BL,.22);base.forEach((p,i)=>line(p,base[(i+1)%4],BL,2.2));
+  base.forEach((p,i)=>{tac(p,names[i],BL);if(step>0||pk>=1){line(p,[p[0],0,0],GY,1,DOT);tac([p[0],0,0],'',BL,2.4);}});}
+ else{faces.forEach(F=>poly(F.f.map(i=>P5[i]),BL,step>=5?.06:.12));EDGES.forEach(([i,j])=>line(P5[i],P5[j],BL,2.2));
+  base.forEach(p=>{line(wl(p),wl(S),faint(.45),.9,DSH);if(step>1||pk>=2)line(fl(p),fl(S),faint(.45),.9,DSH);});
+  base.forEach((p,i)=>tac(p,names[i],BL));}
+ if(step>=1)tac(S,'S',BL);
+ if(step===1){line(S,fl(S),GY,1.1,DSH);line(S,wl(S),GY,1.1,DSH);const sx=[S[0],0,0];line(fl(S),sx,GY,1,DOT);line(wl(S),sx,GY,1,DOT);tac(fl(S),'S′',BL,2.6);tac(wl(S),'S″',BL,2.6);}
+ // ravan T i njeni tragovi; od koraka 7 se obara oko t1
+ const fs=step>=6?s:0;
+ if(step>=2){const TT=[TX,TY,TZ].map(p=>fold3(p,fs)),g=step===2?pk:9;
+  if(fs>0){line(TX,TZ,rgba(OR,.4),1,DSH);line(TY,TZ,rgba(OR,.4),1,DSH);}
+  if(g>=2){poly(TT,OR,.14);line(TT[0],TT[2],OR,3);line(TT[1],TT[2],rgba(OR,.5),1);tac(mix(TT[0],TT[2],.78),fs>=.999?'t₂⁰':'t₂',OR,0);}
+  if(g>=1){line(TT[0],TT[1],OR,3);tac(mix(TX,TY,.58),'t₁',OR,0);}
+  tac(TX,'Tx',OR);tac(TY,'Ty',OR);tac(TT[2],fs>=.999?'Tz⁰':'Tz',OR);}
+ // prodori: uspravna pomocna ravan kroz ivicu
+ if(step===3||step===4){const idx=step===3?[0]:[0,1,2,3].slice(0,pk+2);
+  idx.forEach(i=>{const a=aux[i],q=cut[i].Q,K=a.K,k=a.k,one=step===3,g=one?pk:9,hl=n=>one&&g===n,P0=[k[0],0,0],top=[k[0],0,13];
+   poly([P0,fl(S),[S[0],S[1],13],top],GR,one?.24:.1);
+   if(hl(0)){line(P0,fl(S),YL,7);line(P0,top,YL,7);}
+   line(P0,fl(S),GR,2);line(P0,top,GR,1.4,DSH);
+   if(g>=3){const a1=add(k,mul(sub(k,K),.06)),b1=add(K,mul(sub(K,k),.06));if(hl(3))line(a1,b1,YL,9);line(a1,b1,GR,3);if(one)tac(mix(k,K,.62),'p',GR,0);}
+   if(hl(1))tac(K,'',YL,8);if(hl(2))tac(k,'',YL,8);if(hl(4))tac(q,'',YL,9);
+   if(g>=1)tac(K,'K'+(i+1),GR);if(g>=2)tac(k,String(i+1),GR);if(g>=4)tac(q,ids[i],GR,4.5);
+   if(one){tac([(k[0]+S[0])/2,S[1]/2+.5,0],'α₁',GR,0);tac([k[0],0,12.2],'α₂',GR,0);tac([S[0],S[1],11.6],'α',GR,0);}});}
+ // presek
+ if(step>=5){const Q3=cut.map(c=>c.Q);poly(Q3,GR,step>=6?.18:.38);Q3.forEach((q,i)=>line(q,Q3[(i+1)%4],GR,2.6));
+  if(step===5)[fl,wl].forEach(f=>Q3.forEach((q,i)=>line(f(q),f(Q3[(i+1)%4]),rgba(GR,.6),1.1,DSH)));
+  Q3.forEach((q,i)=>tac(q,ids[i],GR,3.4));}
+ // obaranje
+ if(step>=6){const F=cut.map(c=>fold3(c.Q,s));poly(F,OR,.35);F.forEach((p,i)=>line(p,F[(i+1)%4],OR,2.4));
+  path(t=>fold3(TZ,t*s),24,OR,1.3,DOT);line([0,0,0],[Tz0[0],Tz0[1],0],GR,1.2,DSH);
+  if(s>=.999)F.forEach((p,i)=>tac(p,ids[i]+'⁰',OR,3));
+  if(step===7){const q=cut[0].Q,N=add(q,mul(uT,-q[1]/uT[1])),E=add(q,mul(uT,-q[0]/uT[0]+.2)),Nf=fold3(N,s),Ef=fold3(E,s);
+   line(add(Nf,mul(sub(Nf,Ef),.08)),Ef,PU,2.4);tac(Nf,s>=.999?'N⁰':'N',PU);tac(mix(Nf,Ef,.7),'h',PU,0);
+   line(fl(q),fl(N),rgba(PU,.6),1.1,DSH);tac(fl(N),'N′',PU,2.4);
+   path(t=>fold3(q,t*s),20,PU,1.3,DOT);line(fl(q),[folded[0][0],folded[0][1],0],rgba(PU,.6),1,DOT);}
+  if(step===8)affOn.forEach(k=>{const X=[affin[k][0],affin[k][1],0],qi=cut[k].Q,fi=fold3(qi,s);line(qi,X,rgba(GR,.8),1.2,DSH);line(fi,X,rgba(OR,.9),1.2,DSH);tac(X,'',INK,3.4);});}
+ return {PG,LN,DT};
 }
-let step=0;
-function diagram(top){
- const suffix=top?'′':'″', project=p=>[p[0],top?p[1]:-p[2]], out=[];
- const xy=p=>p.map(v=>4*v).join(' '), blue='#286689',green='#077867',orange='#a95416';
- function line(a,b,color,dash=''){out.push('<path d="M '+xy(a)+' L '+xy(b)+'" fill="none" stroke="'+color+'" stroke-width=".55" stroke-dasharray="'+dash+'"/>')}
- function dot(p,s,dx=0,dy=-1.3){out.push('<circle cx="'+4*p[0]+'" cy="'+4*p[1]+'" r=".85" fill="#203849"/><text x="'+4*(p[0]+dx)+'" y="'+4*(p[1]+dy)+'">'+s+'</text>')}
- function poly(ps,color){out.push('<polygon points="'+ps.map(p=>xy(p).replace(' ',',')).join(' ')+'" fill="'+color+'" fill-opacity=".15" stroke="'+color+'" stroke-width=".8"/>')}
- line([-1,0],[21,0],'#888');line([0,0],[0,top?9:-13],'#888');
- base.forEach((p,i)=>{line(project(p),project(base[(i+1)%4]),blue);if(step>=1)line(project(p),project(apex),blue,i===1?'2 1':'');dot(project(p),names[i]+suffix,...(i===2&&!top?[.6,1.2]:[0,-1.3]))});
- if(step>=1)dot(project(apex),'S'+suffix,top?.6:0,top?.4:-1.3);
- if(step>=2){line([19,0],top?[0,7]:[0,-12],orange);dot([19,0],'X');dot(top?[0,7]:[0,-12],top?'Y · T₁':'Z · T₂',.6)}
- if(step===3){const x=1/(1/19+.5/7), k=[x,x/2,0], l=[0,0,12];line(project(k),project(l),green,'1 1');dot(project(k),'K'+suffix,.2,1.5);dot(project(l),'L'+suffix,-1.6,1.4)}
- if(step>=4)poly(cut.map(project),green);
- if(step>=3)cut.slice(0,step===3?1:4).forEach((p,i)=>dot(project(p),ids[i]+suffix,[0,-1.2,.6,.6][i],[-.7,1.4,.9,1.2][i]));
- if(step===5&&top){const folded=cut.map(unfold);line(project(cut[0]),folded[0].end,orange,'1 1');dot(folded[0].foot,'H');poly(folded.map(f=>f.end),green);folded.forEach((f,i)=>dot(f.end,ids[i]+'₀',i===3?-2:.5,i%2?1.5:-.7))}
- return '<figure><figcaption>'+(top?'Osnova · π₁':'Nacrt · π₂')+'</figcaption><svg data-zum="'+(top?'osnova':'nacrt')+'" role="img" aria-label="'+(top?'Osnova':'Nacrt')+', '+steps[step][0]+'" viewBox="-10 '+(top?'-10':'-57')+' 98 '+(top&&step===5?100:67)+'">'+out.join('')+'</svg></figure>';
+// ===== 2D list =====
+function sheet(){
+ const o=[],lab=[],hlo=[],n3=v=>+v.toFixed(3),xy=p=>p.map(n3).join(' ');
+ const L=(a,b,c,w=.05,d='')=>o.push(`<path d="M${xy(a)}L${xy(b)}" stroke="${c}" stroke-width="${w}" fill="none"${d?` stroke-dasharray="${d}"`:''}/>`);
+ const D=(p,t,dx=.15,dy=-.18,c=INK,cls='')=>lab.push(`<circle cx="${n3(p[0])}" cy="${n3(p[1])}" r=".085" fill="${c}"/>`+(t?`<text x="${n3(p[0]+dx)}" y="${n3(p[1]+dy)}"${cls?` class="${cls}"`:''} style="fill:${c}">${t}</text>`:''));
+ const Tx=(p,t,c=INK)=>lab.push(`<text x="${n3(p[0])}" y="${n3(p[1])}" style="fill:${c}">${t}</text>`);
+ const Pg=(ps,c,fo=.18)=>o.push(`<polygon points="${ps.map(p=>xy(p).replace(' ',',')).join(' ')}" fill="${c}" fill-opacity="${fo}" stroke="none"/>`);
+ const arcD=(c,r,a0,a1)=>`M${xy([c[0]+r*Math.cos(a0),c[1]+r*Math.sin(a0)])}A${n3(r)} ${n3(r)} 0 ${Math.abs(a1-a0)>Math.PI?1:0} ${a1>a0?1:0} ${xy([c[0]+r*Math.cos(a1),c[1]+r*Math.sin(a1)])}`;
+ const Arc=(c,r,a0,a1,col,hl)=>{if(hl)hlo.push(`<path d="${arcD(c,r,a0,a1)}" stroke="${YL}" stroke-width=".26" stroke-linecap="round" fill="none"/>`);o.push(`<path d="${arcD(c,r,a0,a1)}" stroke="${col}" stroke-width=".035" fill="none" stroke-dasharray=".12 .1"/>`);};
+ const HL=(a,b)=>hlo.push(`<path d="M${xy(a)}L${xy(b)}" stroke="${YL}" stroke-width=".26" stroke-linecap="round" fill="none"/>`),HD=p=>hlo.push(`<circle cx="${n3(p[0])}" cy="${n3(p[1])}" r=".32" fill="${YL}"/>`);
+ const ext=(p,q,k)=>[p[0]+(q[0]-p[0])*k,p[1]+(q[1]-p[1])*k],d2=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]);
+ const sb=t=>`<tspan baseline-shift="sub" font-size=".3">${t}</tspan>`,DASH='.2 .12',THIN='.1 .1';
+ // potez n koraka k je vec nacrtan / upravo se crta (zuto)
+ const at=(k,n)=>step>k||(step===k&&pk>=n),hi=(k,n)=>step===k&&pk===n;
+ const vis=at(5,2),skriv=(e,view)=>vis&&!edgeVis(e,view),E=(a,b,e,view)=>{if(hi(5,2)&&!edgeVis(e,view))HL(a,b);L(a,b,BL,.06,skriv(e,view)?DASH:'');};
+ L([-1.2,0],[20.9,0],INK,.04);Tx([20.6,-.18],'x');D([0,0],'O',-.5,-.15);
+ // 1) osnova: nacrt je prava slika, tlocrt pada na osu x
+ base.forEach((p,i)=>{const j=(i+1)%4;if(hi(0,0))HL(S2(p),S2(base[j]));E(S2(p),S2(base[j]),[i,j],2);});
+ [['A″',-.8,-.1],['B″',-.75,-.22],['C″',.18,.5],['D′ = D″',-.5,.55]].forEach(([t,dx,dy],i)=>{if(i<3||at(0,1))D(S2(base[i]),t,dx,dy);else D(S2(base[i]),'D″',-.3,.55);});
+ if(at(0,1)){base.forEach(p=>{if(hi(0,1)){HL(S2(p),S1(p));HD(S1(p));}if(p[2]>0)L(S2(p),S1(p),GY,.02,THIN);});L(S1(A),S1(C),BL,.07);
+  D(S1(A),'A′',-.7,.55);D(S1(B),'B′',-.7,-.15);D(S1(C),'C′',-.7,.55);}
+ // 2) vrh i ivice
+ if(at(1,0)){if(hi(1,0)){HL(S2(S),S1(S));HD(S2(S));HD(S1(S));}L(S2(S),S1(S),GY,.02,THIN);D(S2(S),'S″',.15,-.15);D(S1(S),'S′',.18,.42);}
+ if(at(1,1))base.forEach((p,i)=>{if(hi(1,1))HL(S2(p),S2(S));E(S2(p),S2(S),[4,i],2);});
+ if(at(1,2))base.forEach((p,i)=>{if(hi(1,2))HL(S1(p),S1(S));E(S1(p),S1(S),[4,i],1);});
+ // 3) tragovi
+ const TX1=[T[0],0],TY1=[0,T[1]],TZ2=[0,-T[2]];
+ if(at(2,0)){L([0,-12.9],[0,7.8],GY,.025);if(hi(2,0)){HD(TX1);HD(TY1);HD(TZ2);}D(TX1,'T'+sb('x'),.12,.52,OR);D(TY1,'T'+sb('y'),-.85,.15,OR);D(TZ2,'T'+sb('z'),-.85,.15,OR);}
+ if(at(2,1)){if(hi(2,1))HL(TX1,TY1);L(TY1,TX1,OR,.06);L(ext(TX1,TY1,-.06),ext(TX1,TY1,1.04),OR,.03,THIN);Tx([1.7,6.95],'t₁',OR);}
+ if(at(2,2)){if(hi(2,2))HL(TX1,TZ2);L(TZ2,TX1,OR,.06);Tx([16.9,-1.85],'t₂',OR);}
+ // 4) i 5) prodori: g = dokle je konstrukcija nacrtana (0..4), h = potez koji je zut (5 = cela nova ivica)
+ const auxDraw=(i,g,h)=>{const P=base[i],a=aux[i],q=cut[i].Q,n=i+1,K1=S1(a.K),K2=[a.K[0],0],k2=S2(a.k),tanko=step===4;
+  const a1=[ext([a.k[0],0],S1(S),-.07),ext([a.k[0],0],S1(S),1.07)],a2=[[a.k[0],0],[a.k[0],-12.9]],p=[ext(k2,K2,-.06),ext(k2,K2,1.08)];
+  if(h===0){HL(...a1);HL(...a2);}
+  L(...a1,GR,.035,tanko?THIN:'');L(...a2,GR,.03,tanko||g>0?THIN:'');
+  if(!tanko){const m1=ext([a.k[0],0],S1(S),.8);Tx([m1[0]+.15,m1[1]-.3],'α₁',GR);Tx([a.k[0]+.15,-9.4],'α₂',GR);}
+  if(g>=1){if(h===1){HL(K1,K2);HD(K1);HD(K2);}L(K1,K2,GR,.025,THIN);D(K1,'K'+'₁₂₃₄'[i]+'′',.15,.45,GR,'s');D(K2,'K'+'₁₂₃₄'[i]+'″',.1,-.15,GR,'s');}
+  if(g>=2){if(h===2)HD(k2);D(k2,n+'″',.15,-.12,GR,'s');}
+  if(g>=3){if(h===3||h===5)HL(...p);L(...p,GR,tanko?.04:.05);if(!tanko)Tx([mix(k2,K2,.75)[0]+.2,mix(k2,K2,.75)[1]],'p″',GR);}
+  if(g>=4){if(h===4||h===5){if(h===4)HL(S2(q),S1(q));HD(S2(q));HD(S1(q));}L(S2(q),S1(q),GR,.025,THIN);}};
+ if(step===3)auxDraw(0,pk,pk);
+ if(step===4){auxDraw(0,4,-1);for(let i=1;i<=pk+1;i++)auxDraw(i,4,i===pk+1?5:-1);}
+ // 6) presek sa vidljivoscu
+ [[S2,2,0],[S1,1,1]].forEach(([Sf,view,m])=>{if(!at(5,m))return;const ps=cut.map(c=>Sf(c.Q));Pg(ps,GR);
+  ps.forEach((p,i)=>{const q=ps[(i+1)%4],skr=!faceVis(secFace[i],view);if(hi(5,m)||(hi(5,2)&&skr))HL(p,q);L(p,q,GR,.07,vis&&skr?DASH:'');});});
+ const nQ=step<3?0:step===3?(pk>=4?1:0):step===4?pk+2:4;
+ for(let i=0;i<nQ;i++){const q=cut[i].Q;D(S2(q),ids[i]+'″',[-.55,-.1,.2,.2][i],[-.2,-.32,.15,.42][i],GR);D(S1(q),ids[i]+'′',[-.55,-.3,.22,-.4][i],[.5,.75,.1,.55][i],GR);}
+ // 7) oboren drugi trag
+ if(at(6,0)){const e=ext([0,0],Tz0,1.04);if(hi(6,0))HL([0,0],e);L([0,0],e,OR,.025,THIN);D(fold([0,0,0]).H,'',0,0,OR);}
+ if(at(6,1))Arc(TX1,Math.hypot(T[0],T[2]),Math.atan2(Tz0[1],Tz0[0]-T[0]),Math.atan2(-T[2],-T[0])+2*Math.PI,OR,hi(6,1));
+ if(at(6,2)){if(hi(6,2)){HL(TX1,Tz0);HD(Tz0);}L(TX1,Tz0,OR,.05);const m=ext(TX1,Tz0,.86);Tx([m[0]+.25,m[1]+.1],'t₂⁰',OR);D(Tz0,'T'+sb('z')+'⁰',.18,.45,OR);}
+ // 8) obaranje tacke I horizontalom
+ if(step>=7){const q=cut[0].Q,h=horiz(q),hd=[-T[0],T[1]].map(v=>v/Math.hypot(T[0],T[1])),N2=[h.N1[0],-h.N2[1]];
+  if(at(7,0)){if(hi(7,0)){HL(S1(q),h.N1);HD(h.N1);}L(S1(q),h.N1,PU,.035);D(h.N1,'N′',.12,.5,PU,'s');const m=mix(S1(q),h.N1,.5);Tx([m[0]+.1,m[1]+.5],'h′',PU);}
+  if(at(7,1)){if(hi(7,1)){HL(h.N1,N2);HD(N2);}L(h.N1,N2,PU,.03,THIN);D(N2,'N″',.18,-.12,PU,'s');}
+  if(at(7,2)){Arc(TX1,h.r,Math.atan2(N2[1],N2[0]-T[0])+2*Math.PI,Math.atan2(h.N0[1],h.N0[0]-T[0]),PU,hi(7,2));
+   const t0=(folded[0][0]-h.N0[0])*hd[0]+(folded[0][1]-h.N0[1])*hd[1],ha=[h.N0[0]+hd[0]*(Math.min(0,t0)-1.2),h.N0[1]+hd[1]*(Math.min(0,t0)-1.2)],hb=[h.N0[0]+hd[0]*(Math.max(0,t0)+1.6),h.N0[1]+hd[1]*(Math.max(0,t0)+1.6)];
+   if(hi(7,2)){HL(ha,hb);HD(h.N0);}L(ha,hb,PU,.03);D(h.N0,'N⁰',.18,.12,PU,'s');Tx([hb[0]-.1,hb[1]+.5],'h⁰',PU);}
+  if(at(7,3)){if(hi(7,3)){HL(S1(q),folded[0]);HD(folded[0]);}L(S1(q),folded[0],OR,.03,THIN);D(folded[0],'I⁰',-.35,.55,OR);}}
+ // 9) prava velicina i provera afinitetom
+ if(at(8,0))for(let i=1;i<4;i++){if(hi(8,0)){HL(S1(cut[i].Q),folded[i]);HD(folded[i]);}L(S1(cut[i].Q),folded[i],OR,.03,THIN);D(folded[i],ids[i]+'⁰',[0,.2,.22,-.95][i],[0,.45,-.12,-.1][i],OR);}
+ if(at(8,1)){Pg(folded,OR,.22);folded.forEach((p,i)=>{const q=folded[(i+1)%4];if(hi(8,1))HL(p,q);L(p,q,OR,.07);});}
+ if(at(8,2))affOn.forEach(k=>{const j=(k+1)%4,X=affin[k],dalja=(a,b)=>d2(a,X)>d2(b,X)?a:b,a=dalja(S1(cut[k].Q),S1(cut[j].Q)),b=dalja(folded[k],folded[j]);
+  if(hi(8,2)){HL(a,X);HL(b,X);HD(X);}L(a,X,GR,.022,THIN);L(b,X,OR,.022,THIN);D(X,'',0,0,INK);});
+ const vb=step>=6?[-4.3,-13.3,25.5,33.5]:[-1.7,-13.3,22.9,21.8];
+ return `<figure><figcaption>Crtež · gore nacrt π₂, dole tlocrt π₁</figcaption><svg data-zum="list" viewBox="${vb.join(' ')}" role="img" aria-label="Crtež, ${STEPS[step][0]}">${hlo.join('')}${o.join('')}${lab.join('')}</svg></figure>`;
 }
-function render(){count.textContent=(step+1)+' / '+steps.length;title.textContent=steps[step][0];explain.textContent=steps[step][1];views.innerHTML=diagram(false)+diagram(true);prev.disabled=step===0;next.disabled=step===steps.length-1}
-prev.onclick=()=>{step--;render()};next.onclick=()=>{step++;render()};render();
+const pr=Prostor({canvas:c3,scena:scene3,pogledi:vw,mot,msl,playb,mlab});
+Koraci({n:STEPS.length,naslov:k=>STEPS[k][0],uvod:k=>'<p class="uvod">'+STEPS[k][1]+'</p>',potezi:k=>POT[k],provera:(k,p)=>CHK[k](p),sire:k=>WHY[k],
+ crtaj:(k,p)=>{step=k;pk=p;views.innerHTML=sheet();g3.innerHTML=HINT[k];pr.pokazi(k,MOT[k]);}});
 </script></html>

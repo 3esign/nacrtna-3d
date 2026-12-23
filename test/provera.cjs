@@ -577,7 +577,7 @@ for (const [name, z] of Object.entries(ZAD)) {
   if (m.tacka > 1e-9) bad('tacka pod prstom se pomera pri zumu: ' + m.tacka);
   if (m.pan > 1e-9) bad('pomeranje nije povratno: ' + m.pan);
   if (m.slobodnih < N) bad('premalo slobodnih pogleda za proveru tacke: ' + m.slobodnih);
-  const need = { 'vezba-9.html': ['list', 'mreza'], 'vezba-4.html': ['list', 'akso'], 'vezba-5.html': ["'+(top?'osnova':'nacrt')+'"] };
+  const need = { 'vezba-9.html': ['list', 'mreza'], 'vezba-4.html': ['list', 'akso'], 'vezba-5.html': ['list'] };
   for (const [f, keys] of Object.entries(need)) {
     const h = fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
     if (!h.includes('<script src="zum.js"></script>')) bad(f + ': ne ucitava zum.js');
@@ -586,6 +586,95 @@ for (const [name, z] of Object.entries(ZAD)) {
   }
   for (const t of ['data-z="-"', 'data-z="+"', 'data-z="0"', 'Ceo crtež', "'wheel'", "'pointerdown'", "'dblclick'", 'touch-action:pan-y', 'passive: false']) if (!zs.includes(t)) bad('zum.js: nedostaje ' + t);
   if (fail === e0) console.log('17) zum.js: ' + N + ' crteza x 6 poteza; pogled unutar crteza, odnos strana isti, zum 1-' + Z.KMAX + 'x, tacka pod prstom miruje (' + m.slobodnih + ' slobodnih pogleda), pomeranje povratno; vezba-9/4/5 ucitavaju zum.js ' + JSON.stringify(m));
+}
+
+// 18) vezba-5.html: piramida sa osnovom u π2, ravan T(19; 7; 12): prodori, pomocne ravni ⊥π1, vidljivost, obaranje oko t1 (list i 3D)
+{
+  const th = fs.readFileSync(path.join(__dirname, '..', 'vezba-5.html'), 'utf8');
+  const Q = new Function(th.split('//V5-BEGIN')[1].split('//V5-END')[0] + '; return {S,T,base,P5,level,cut,aux,fold,folded,Tz0,horiz,affin,secPV,faces,faceVis,edgeVis,EDGES,secFace,fold3,TX,TY,TZ};')();
+  const d2 = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]), d3 = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1], (p[2] || 0) - (q[2] || 0));
+  const onT1 = p => Math.abs(p[0] / 19 + p[1] / 7 - 1), crs = (o, p, q) => (p[0] - o[0]) * (q[1] - o[1]) - (p[1] - o[1]) * (q[0] - o[0]);
+  const m = { ravan: 0, aux: 0, obaranje: 0, afinitet: 0, horiz: 0, trougao: 0, prostor: 0, sarka: 0, krut: 0 };
+  if (Q.base.some(p => p[1] !== 0)) bad('v5: osnova nije u π2');
+  Q.cut.forEach((c, i) => {
+    m.ravan = Math.max(m.ravan, Math.abs(Q.level(c.Q) - 1)); if (!(c.t > 0 && c.t < 1)) bad('v5: prodor van ivice');
+    const a = Q.aux[i], P = Q.base[i], S = Q.S;
+    // K je na podu, na t1 i na P'S'. Tacka k je na zidu, na t2 i na drugom tragu (⊥ x kroz P'). Prodor: Q'' na pravoj k''K'', Q' na P'S'.
+    m.aux = Math.max(m.aux, onT1(a.K), Math.abs(a.K[2]), Math.abs(crs([P[0], P[1]], [S[0], S[1]], a.K)), Math.abs(a.k[0] / 19 + a.k[2] / 12 - 1), Math.abs(a.k[1]), Math.abs(a.k[0] - P[0]),
+      Math.abs(crs([a.k[0], a.k[2]], [a.K[0], 0], [c.Q[0], c.Q[2]])), Math.abs(crs([P[0], P[1]], [S[0], S[1]], c.Q)));
+  });
+  // oborena slika je podudarna preseku (svih 6 rastojanja); spojnice ⊥ t1; afinitetni parovi se seku na t1
+  for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++) m.obaranje = Math.max(m.obaranje, Math.abs(d2(Q.folded[i], Q.folded[j]) - d3(Q.cut[i].Q, Q.cut[j].Q)));
+  for (let i = 0; i < 4; i++) m.obaranje = Math.max(m.obaranje, Math.abs(d2(Q.folded[i], Q.folded[(i + 1) % 4]) - Q.secPV[i]));
+  Q.affin.forEach(p => m.afinitet = Math.max(m.afinitet, onT1(p) / Math.max(1, Math.hypot(...p) / 20)));
+  Q.folded.forEach((p, i) => { const s = Q.cut[i].Q, v = [p[0] - s[0], p[1] - s[1]]; m.afinitet = Math.max(m.afinitet, Math.abs(v[0] * 19 - v[1] * 7) / Math.hypot(...v)); });
+  m.obaranje = Math.max(m.obaranje, Math.abs(d2(Q.Tz0, [19, 0]) - Math.hypot(19, 12)), Math.abs(Q.Tz0[0] * 19 - Q.Tz0[1] * 7) / 20, Math.abs(Q.Tz0[0] - 7), Math.abs(Q.Tz0[1] - 19));
+  // horizontala za svaku tacku: N' na osi x, h' || t1, N'' na visini tacke, |TxN0| = |TxN''|, oborena tacka na h0 || t1
+  Q.cut.forEach((c, i) => { const I = c.Q, h = Q.horiz(I), dir = [-19, 7];
+    m.horiz = Math.max(m.horiz, Math.abs(h.N1[1]), Math.abs((h.N1[0] - I[0]) * 7 + (h.N1[1] - I[1]) * 19), Math.abs(h.N2[1] - I[2]), Math.abs(d2(h.N0, [19, 0]) - Math.hypot(19 - h.N2[0], h.N2[1])),
+      Math.abs((Q.folded[i][0] - h.N0[0]) * dir[1] - (Q.folded[i][1] - h.N0[1]) * dir[0]) / Math.hypot(...dir));
+    // provera lenjirom iz teksta: rastojanje sarka–oborena tacka = hipotenuza (rastojanje tlocrta od sarke, visina z)
+    const f = Q.fold(I); m.trougao = Math.max(m.trougao, Math.abs(d2(f.H, f.P0) - Math.hypot(d2(f.H, I), I[2])), onT1(f.H)); });
+  // 3D: obaranje oko t1 zavrsava u tackama lista, sarka miruje, pokret je krut i ide iznad poda
+  m.prostor = Math.max(d3(Q.fold3(Q.TZ, 1), [Q.Tz0[0], Q.Tz0[1], 0]), ...Q.cut.map((c, i) => d3(Q.fold3(c.Q, 1), [Q.folded[i][0], Q.folded[i][1], 0])));
+  m.sarka = Math.max(d3(Q.fold3(Q.TX, .37), Q.TX), d3(Q.fold3(Q.TY, .81), Q.TY));
+  for (const s of [.2, .5, .9]) m.krut = Math.max(m.krut, Math.abs(d3(Q.fold3(Q.cut[0].Q, s), Q.fold3(Q.cut[2].Q, s)) - d3(Q.cut[0].Q, Q.cut[2].Q)));
+  if (!(Q.fold3(Q.TZ, .5)[2] > 0)) bad('v5-3D: obaranje prolazi ispod poda');
+  // vidljivost: centar strane pomeren ka oku izlazi iz piramide ako i samo ako je strana vidljiva
+  const inside = p => Q.faces.every(F => { const a = Q.P5[F.f[0]]; return F.n.reduce((s, v, k) => s + v * (p[k] - a[k]), 0) < 0; });
+  for (const view of [1, 2]) Q.faces.forEach((F, fi) => { const c = F.f.map(i => Q.P5[i]).reduce((s, p) => s.map((v, k) => v + p[k] / F.f.length), [0, 0, 0]), w = view === 1 ? [0, 0, 1] : [0, 1, 0];
+    let hit = false; for (let t = 1e-3; t < 30; t += 1e-3) if (inside(c.map((v, k) => v + w[k] * t))) { hit = true; break; }
+    const front = F.n[view === 1 ? 2 : 1] > 1e-12; if (Q.faceVis(fi, view) !== (front && !hit)) bad('v5: vidljivost strane ' + fi + ' u π' + view); });
+  const hid = v => Q.EDGES.filter(e => !Q.edgeVis(e, v)).map(e => e.join('-')).join(), sec = v => Q.secFace.map(f => Q.faceVis(f, v) ? 1 : 0).join('');
+  if (hid(2) !== '0-1,1-2,4-1' || hid(1) !== '2-3,3-0,4-3' || sec(2) !== '0011' || sec(1) !== '1100') bad('v5: ocekivana vidljivost (π2 skriva AB, BC, SB; π1 skriva SD) ' + hid(2) + ' | ' + hid(1) + ' | ' + sec(2) + ' ' + sec(1));
+  // tekst poteza „Šta se vidi“ mora da kaze isto sto i racun
+  if (!th.includes('isprekidaj <span class="hl">A″B″, B″C″, S″B″</span> i stranice I″II″ i II″III″') || !th.includes('isprekidaj <span class="hl">S′D′</span> i stranice III′IV′ i IV′I′')) bad('v5: tekst vidljivosti ne odgovara racunu');
+  const ref = [[3.52, 1.76, 6.76], [7.19, 0.19, 7.14], [11.38, 0.89, 3.28], [6.59, 2.29, 3.92]];
+  Q.cut.forEach((c, i) => { if (c.Q.some((v, k) => Math.abs(v - ref[i][k]) > 0.006)) bad('v5: kontrolne vrednosti preseka ' + i); });
+  if (Object.values(m).some(v => v > 1e-9)) bad('v5: odstupanje ' + JSON.stringify(m));
+  console.log('18) vezba-5.html: 4 prodora, pomocne ravni ⊥π1 (K na t1, tacke 1-4 na t2), vidljivost = zrak kroz telo, obaranje sa horizontalama i afinitetom na t1, 3D obaranje = tacke lista ' + JSON.stringify(m));
+}
+
+// 19) koraci.js i prostor.js: isto koracanje i isti 3D na Vezbi 5 i Vezbi 9; svaki potez ima „Crtaš“ i „Zašto“ u kratkim recenicama
+{
+  const root = path.join(__dirname, '..'), ks = fs.readFileSync(path.join(root, 'koraci.js'), 'utf8'), ps = fs.readFileSync(path.join(root, 'prostor.js'), 'utf8');
+  const K = new Function(ks.split('//KORACI-MATH-BEGIN')[1].split('//KORACI-MATH-END')[0] + '; return {zadnji,napred,nazad,stegni};')();
+  const m = { setnji: 0, poteza5: 0, poteza9: 0, najduza: 0, pogled: 0 };
+  // napred od pocetka obilazi svaki potez tacno jednom i staje na kraju; nazad vraca istim putem; adresa van opsega se steze
+  for (let it = 0; it < 400; it++) {
+    const n = 1 + Math.floor(Math.random() * 12), cnt = Array.from({ length: n }, () => Math.floor(Math.random() * 7)), np = k => cnt[k], put = [[0, 0]];
+    for (let g = 0; g < 500; g++) { const [k, p] = put[put.length - 1], q = K.napred(n, np, k, p); if (q[0] === k && q[1] === p) break; put.push(q); }
+    if (put.length !== cnt.reduce((s, c) => s + Math.max(1, c), 0)) bad('koraci: napred obilazi ' + put.length + ' stanja');
+    if (new Set(put.map(q => q.join())).size !== put.length || put.some(([k, p]) => !(k >= 0 && k < n && p >= 0 && p <= K.zadnji(np, k)))) bad('koraci: stanje van opsega ili ponovljeno');
+    for (let i = put.length - 1; i > 0; i--) { const q = K.nazad(n, np, ...put[i]); if (q.join() !== put[i - 1].join()) bad('koraci: nazad ne vraca istim putem'); }
+    if (K.nazad(n, np, 0, 0).join() !== '0,0') bad('koraci: nazad sa pocetka');
+    for (const [a, b] of [[-3, 9], [99, 99], ['x', undefined], [n - 1, -1], [2.7, 1.9]]) { const [k, p] = K.stegni(n, np, a, b); if (!(Number.isInteger(k) && Number.isInteger(p) && k >= 0 && k < n && p >= 0 && p <= K.zadnji(np, k))) bad('koraci: stegni(' + a + ',' + b + ')'); }
+    m.setnji++;
+  }
+  const golo = s => s.replace(/<[^>]+>/g, ''), reci = s => golo(s).split(/[.!?]\s+|:\s+(?=[A-ZČĆŠĐŽ])/).map(r => r.trim().split(/\s+/).filter(Boolean).length);
+  for (const [f, mk, koraka, poteza, kljuc] of [['vezba-5.html', 'V5-POT', 9, 29, 'poteza5'], ['vezba-9.html', 'V9-POT', 11, 38, 'poteza9']]) {
+    const h = fs.readFileSync(path.join(root, f), 'utf8'), POT = new Function(h.split('//' + mk + '-BEGIN')[1].split('//' + mk + '-END')[0] + '; return POT;')();
+    if (POT.length !== koraka) bad(f + ': ' + POT.length + ' koraka sa potezima umesto ' + koraka);
+    POT.forEach((P, k) => { if (!(Array.isArray(P) && P.length >= 2)) bad(f + ': korak ' + (k + 1) + ' nema bar dva poteza');
+      P.forEach((p, i) => { m[kljuc]++;
+        if (!(p.length === 3 && p.every(t => typeof t === 'string') && golo(p[0]).trim().length >= 3 && golo(p[1]).trim().length > 10 && golo(p[2]).trim().length > 20)) bad(f + ': potez ' + (k + 1) + '.' + (i + 1) + ' nema naslov, „crtaš“ i „zašto“');
+        for (const t of [p[1], p[2]]) for (const r of reci(t)) { m.najduza = Math.max(m.najduza, r); if (r > 28) bad(f + ': potez ' + (k + 1) + '.' + (i + 1) + ' ima recenicu od ' + r + ' reci'); } }); });
+    if (m[kljuc] !== poteza) bad(f + ': ' + m[kljuc] + ' poteza umesto ' + poteza);
+    for (const t of ['<script src="koraci.js"></script>', '<script src="prostor.js"></script>', 'Koraci({', 'Prostor({', '<div class="dva"><div id="views"></div>', 'potezi:k=>POT[k]', 'const at=(k,n)=>step>k||(step===k&&pk>=n),hi=(k,n)=>step===k&&pk===n;']) if (!h.includes(t)) bad(f + ': nedostaje ' + t);
+    if (/function draw3|location\.hash/.test(h)) bad(f + ': ostalo staro koracanje ili stari 3D');
+  }
+  { const h = fs.readFileSync(path.join(root, 'vezba-5.html'), 'utf8'), br = (ime, re) => ((h.split('const ' + ime + '=[')[1] || '').split('];\n')[0].match(re) || []).length;
+    const n = { STEPS: br('STEPS', /^ \['/gm), CHK: br('CHK', /^ (\(\)|p)=>/gm), WHY: br('WHY', /^ '/gm), HINT: br('HINT', /^ '/gm) };
+    if (Object.values(n).some(v => v !== 9)) bad('vezba-5: naslovi, provere, sire objasnjenje i 3D opis moraju pokriti svih 9 koraka ' + JSON.stringify(n)); }
+  for (const t of ['Crtaš:', 'Zašto:', 'Šire objašnjenje', "'ArrowRight'", 'history.replaceState', 'data-p=']) if (!ks.includes(t)) bad('koraci.js: nedostaje ' + t);
+  // prostor.js: Spreda = nacrt (x, z), Odozgo = tlocrt (x, y nadole), svaki pogled cuva duzine u ravni slike + dubina
+  const P = new Function(ps.split('//PROSTOR-MATH-BEGIN')[1].split('//PROSTOR-MATH-END')[0] + '; return {POGLED,projekcija};')();
+  for (let i = 0; i < 300; i++) { const p = [rnd(-9, 9), rnd(-9, 9), rnd(-9, 9)], q = [rnd(-9, 9), rnd(-9, 9), rnd(-9, 9)];
+    const a = P.projekcija(...P.POGLED.spreda)(p), b = P.projekcija(...P.POGLED.odozgo)(p); m.pogled = Math.max(m.pogled, Math.abs(a[0] - p[0]), Math.abs(a[1] - p[2]), Math.abs(b[0] - p[0]), Math.abs(b[1] + p[1]));
+    const f = P.projekcija(rnd(-4, 4), rnd(-.15, 1.57)), u = f(p), v = f(q); m.pogled = Math.max(m.pogled, Math.abs(Math.hypot(u[0] - v[0], u[1] - v[1], u[2] - v[2]) - Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]))); }
+  if (m.pogled > 1e-9) bad('prostor.js: pogled ne cuva duzine ili Spreda/Odozgo nisu nacrt/tlocrt: ' + m.pogled);
+  for (const t of ['data-v', 'onpointerdown', "'resize'", 'prefers-reduced-motion', '.dva']) if (!ps.includes(t)) bad('prostor.js: nedostaje ' + t);
+  console.log('19) koraci.js + prostor.js: ' + m.setnji + ' setnji napred-nazad; Vezba 5 ima ' + m.poteza5 + ' poteza, Vezba 9 ' + m.poteza9 + ', svaki sa „Crtaš“ i „Zašto“ (najduza recenica ' + m.najduza + ' reci); Spreda = nacrt, Odozgo = tlocrt ' + JSON.stringify(m));
 }
 
 console.log(fail ? `PADA (${fail})` : 'PROLAZI'); process.exit(fail ? 1 : 0);
