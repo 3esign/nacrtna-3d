@@ -379,4 +379,81 @@ for (const [name, z] of Object.entries(ZAD)) {
   console.log('10) Put oka: ' + m.putevi + ' puteva; susedna oka = 90° oko zajednicke ose, bez okreta slike; tacka klizi po ordinali; oka sa zajednickom ravni obilaze oko njene normale (ravan ostaje prava), bez zaobilaska ' + JSON.stringify(m));
 }
 
+// 11) vezba-9.html: presek kose piramide ravni T(10; 9; 5), obaranje oko t1, prave duzine i mreza
+{
+  const th = fs.readFileSync(path.join(__dirname, '..', 'vezba-9.html'), 'utf8');
+  const Q = new Function(th.split('//V9-BEGIN')[1].split('//V9-END')[0] + '; return {A,B,C,V,T,level,cut,aux,fold,folded,Tz0,horiz,affin,rot,edges,secPV,faces,faceVis,edgeVis,EDGES,net};')();
+  const e = 1e-9, d2 = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]), onT1 = p => Math.abs(p[0] / 10 + p[1] / 9 - 1);
+  let m = { ravan: 0, aux: 0, obaranje: 0, afinitet: 0, horiz: 0, rot: 0, mreza: 0 };
+  const base = [Q.A, Q.B, Q.C];
+  Q.cut.forEach((c, i) => {
+    m.ravan = Math.max(m.ravan, Math.abs(Q.level(c.Q) - 1)); if (!(c.t > 0 && c.t < 1)) bad('v9: prodor van ivice');
+    const a = Q.aux[i], P = base[i];
+    // 1 je na t2 i na P''V'', K na t1; I' lezi na pravoj 1'K'
+    const crs = (o, p, q) => (p[0] - o[0]) * (q[1] - o[1]) - (p[1] - o[1]) * (q[0] - o[0]);
+    m.aux = Math.max(m.aux, Math.abs(a.k[0] / 10 + a.k[2] / 5 - 1), Math.abs(crs([P[0], P[2]], [Q.V[0], Q.V[2]], [a.k[0], a.k[2]])), onT1(a.K), Math.abs(crs([a.k[0], 0], [a.K[0], a.K[1]], c.Q)));
+  });
+  // oborena slika je podudarna preseku; afinitetni parovi se seku na t1; t2° i horizontala
+  for (const [i, j] of [[0, 1], [1, 2], [2, 0]]) m.obaranje = Math.max(m.obaranje, Math.abs(d2(Q.folded[i], Q.folded[j]) - Math.hypot(...Q.cut[i].Q.map((v, k) => v - Q.cut[j].Q[k]))));
+  Q.affin.forEach(p => m.afinitet = Math.max(m.afinitet, onT1(p)));
+  Q.folded.forEach((p, i) => { const s = Q.cut[i].Q, v = [p[0] - s[0], p[1] - s[1]]; m.afinitet = Math.max(m.afinitet, Math.abs(v[0] * 10 - v[1] * 9) / Math.hypot(...v)); }); // spojnica ⊥ t1, tj. u pravcu (9; 10)
+  m.obaranje = Math.max(m.obaranje, Math.abs(d2(Q.Tz0, [10, 0]) - Math.hypot(10, 5)), Math.abs(Q.Tz0[0] * 10 - Q.Tz0[1] * 9) / 10);
+  { const I = Q.cut[0].Q, h = Q.horiz(I), dir = [-10, 9];
+    m.horiz = Math.max(Math.abs(h.N2[1] - I[2]), Math.abs(d2(h.N0, [10, 0]) - Math.hypot(10 - h.N2[0], h.N2[1])), Math.abs((Q.folded[0][0] - h.N0[0]) * dir[1] - (Q.folded[0][1] - h.N0[1]) * dir[0]) / Math.hypot(...dir), Math.abs(h.N1[1]), Math.abs((h.N1[0] - I[0]) * 9 + (h.N1[1] - I[1]) * 10)); } // h' || t1
+  // rotacija oko ose kroz V ⊥ π1: V''Ar'' = prava duzina, Ir'' na visini I
+  Q.rot.forEach((r, i) => { m.rot = Math.max(m.rot, Math.abs(Math.hypot(r.R[0] - Q.V[0], Q.V[2]) - r.L), Math.abs(r.Qr[2] - Q.cut[i].Q[2]), Math.abs(Math.hypot(r.Qr[0] - Q.V[0], r.Qr[2] - Q.V[2]) - r.VQ)); });
+  const n = Q.net, E = Q.edges;
+  m.mreza = Math.max(...[[n.V, n.A1, E.VA], [n.V, n.B, E.VB], [n.V, n.C, E.VC], [n.V, n.A2, E.VA], [n.A1, n.B, E.AB], [n.B, n.C, E.BC], [n.C, n.A2, E.CA], [n.B, n.Ab, E.AB], [n.C, n.Ab, E.CA],
+    [n.I1, n.II, Q.secPV[0]], [n.II, n.III, Q.secPV[1]], [n.III, n.I2, Q.secPV[2]]].map(([p, q, L]) => Math.abs(d2(p, q) - L)));
+  const sd = (o, p, q) => Math.sign((p[0] - o[0]) * (q[1] - o[1]) - (p[1] - o[1]) * (q[0] - o[0]));
+  if (sd(n.B, n.C, n.V) === sd(n.B, n.C, n.Ab)) bad('v9: osnova u mrezi preklapa bocnu stranu');
+  // vidljivost: centar strane pomeren ka oku izlazi iz piramide ako i samo ako je strana vidljiva
+  const P4 = [Q.A, Q.B, Q.C, Q.V], inside = p => Q.faces.every(F => { const a = P4[F.f[0]]; return F.n.reduce((s, v, k) => s + v * (p[k] - a[k]), 0) < 0; });
+  for (const view of [1, 2]) Q.faces.forEach((F, fi) => { const c = F.f.map(i => P4[i]).reduce((s, p) => s.map((v, k) => v + p[k] / 3), [0, 0, 0]), w = view === 1 ? [0, 0, 1] : [0, 1, 0];
+    let hit = false; for (let t = 1e-3; t < 20; t += 1e-3) if (inside(c.map((v, k) => v + w[k] * t))) { hit = true; break; }
+    const front = F.n[view === 1 ? 2 : 1] > 0; if (Q.faceVis(fi, view) !== (front && !hit)) bad('v9: vidljivost strane ' + fi + ' u π' + view); });
+  if (!(Q.faceVis(2, 1) === false && Q.faceVis(1, 2) === false && Q.faceVis(1, 1) && Q.faceVis(3, 1))) bad('v9: ocekivana vidljivost (π1: VBC skrivena, π2: VAB skrivena)');
+  const ref = [[Q.cut[0].Q, [3.45, 2.75, 1.75]], [Q.cut[1].Q, [6.33, 1.82, 0.82]], [Q.cut[2].Q, [3.45, 5.09, 0.45]]];
+  for (const [a, b] of ref) if (a.some((v, k) => Math.abs(v - b[k]) > 0.006)) bad('v9: kontrolne vrednosti preseka');
+  if (Math.abs(Q.cut[0].Q[0] - Q.cut[2].Q[0]) > e) bad('v9: I i III nemaju isto x');
+  if (Object.values(m).some(v => v > 1e-9)) bad('v9: odstupanje ' + JSON.stringify(m));
+  console.log('11) vezba-9.html: prodori, pomocne ravni ⊥π2, obaranje (afinitet na t1, horizontala), rotacija do prave duzine, mreza (12 duzina) i vidljivost u redu ' + JSON.stringify(m));
+}
+
+// 12) vezba-4.html: lanac 2x3 -> 3x4 -> 4x5 je prava ortogonalna projekcija; vidljivost = zrak kroz telo
+{
+  const th = fs.readFileSync(path.join(__dirname, '..', 'vezba-4.html'), 'utf8');
+  const W4 = new Function(th.split('//V4-BEGIN')[1].split('//V4-END')[0] + '; return {planes,edgeRuns,VX,EDG,ANG0,inSolid};')();
+  let m = { orto: 0, ordinala: 0, rastojanje: 0, strana: 0, upravne: 0, vid: 0, uzoraka: 0 };
+  const sets = [W4.ANG0]; for (let i = 0; i < 40; i++) sets.push({ 3: rnd(-180, 180), 4: rnd(-180, 180), 5: rnd(-180, 180) });
+  sets.forEach((ang, si) => {
+    const P = W4.planes(ang), O = [0, 0, 0], ex = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+    const lin = pl => { const o = pl.img(O); return ex.map(v => { const q = pl.img(v); return [q[0] - o[0], q[1] - o[1]]; }); };
+    const grad = pl => ex.map(v => pl.close(v) - pl.close(O));
+    for (const n of [1, 2, 3, 4, 5]) {
+      const pl = P[n], Lm = lin(pl), r0 = Lm.map(c => c[0]), r1 = Lm.map(c => c[1]), w = grad(pl);
+      m.orto = Math.max(m.orto, Math.abs(dot(r0, r0) - 1), Math.abs(dot(r1, r1) - 1), Math.abs(dot(r0, r1)), Math.abs(dot(w, w) - 1), Math.abs(dot(w, r0)), Math.abs(dot(w, r1)));
+      if (n >= 3) {
+        m.upravne = Math.max(m.upravne, Math.abs(dot(w, grad(P[pl.k]))));
+        for (const v of W4.VX) { const a = P[pl.k].img(v), b = pl.img(v), u = pl.u, nu = pl.nu, sk = (a[0] - pl.o[0]) * nu[0] + (a[1] - pl.o[1]) * nu[1], sn = (b[0] - pl.o[0]) * nu[0] + (b[1] - pl.o[1]) * nu[1];
+          m.ordinala = Math.max(m.ordinala, Math.abs((b[0] - a[0]) * u[0] + (b[1] - a[1]) * u[1]));
+          m.rastojanje = Math.max(m.rastojanje, Math.abs(sn - pl.h(v)));
+          if (!(sk < 0 && sn > 0)) m.strana++; }
+      }
+      if (si < 6) { // vidljivost: uzorak ivice je skriven ako zrak ka oku prolazi kroz telo
+        const runs = W4.edgeRuns(pl, 60);
+        for (const e of runs) for (const r of e.runs) { if (r.t1 - r.t0 < 0.05) continue; const t = (r.t0 + r.t1) / 2, A = W4.VX[e.a], B = W4.VX[e.b], q = A.map((v, k) => v + (B[k] - v) * t);
+          let hit = false; for (let s = 0.01; s < 25; s += 0.01) if (W4.inSolid(q.map((v, k) => v + w[k] * s))) { hit = true; break; }
+          m.uzoraka++; if (hit !== r.hid) m.vid++; }
+      }
+    }
+  });
+  if (m.orto > 1e-9 || m.ordinala > 1e-9 || m.rastojanje > 1e-9 || m.upravne > 1e-9 || m.strana || m.vid) bad('vezba-4: ' + JSON.stringify(m));
+  // pi1 sa lista: rebro ispod ploce je isprekidano, kontura puna; telo je 1 cm od F (zadnja strana y = 1)
+  const r1 = W4.edgeRuns(W4.planes(W4.ANG0)[1]), dashed = r1.filter(e => e.runs.some(r => r.hid)).map(e => e.a + '-' + e.b).sort();
+  if (dashed.join() !== ['2-10', '3-11', '4-12', '5-13'].sort().join()) bad('vezba-4: π1 isprekidane ' + dashed.join());
+  if (Math.min(...W4.VX.map(v => v[1])) !== 1) bad('vezba-4: telo nije 1 cm od F');
+  console.log('12) vezba-4.html: ' + sets.length + ' kompleta uglova, π1-π5 ortogonalne, π3⊥π2, π4⊥π3, π5⊥π4, ordinale ⊥ osi, rastojanje iz zamenjene projekcije, vidljivost = zrak kroz telo ' + JSON.stringify(m));
+}
+
 console.log(fail ? `PADA (${fail})` : 'PROLAZI'); process.exit(fail ? 1 : 0);
