@@ -2,33 +2,33 @@
 <html lang="sr-Latn"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Vežba IV · Transformacija 2x3 → 3x4 → 4x5</title>
 <style>
-*{box-sizing:border-box}body{margin:0 auto;max-width:1100px;padding:16px;font:16px/1.5 system-ui;color:#162e42;background:#f7fafb}a{color:#096858}h1{font-size:clamp(22px,4vw,34px);margin:.3em 0}
-section,figure{background:white;border:1px solid #bacbd1;border-radius:10px;padding:12px 14px;margin:10px 0}figure{padding:8px;margin:0}figcaption{font-weight:650;margin:0 4px 4px}
+*{box-sizing:border-box}body{margin:0 auto;max-width:1400px;padding:16px;font:16px/1.5 system-ui;color:#162e42;background:#f7fafb}a{color:#096858}h1{font-size:clamp(22px,4vw,34px);margin:.3em 0}
+section,figure{background:white;border:1px solid #bacbd1;border-radius:10px;padding:12px 14px;margin:10px 0}figure{padding:8px}figcaption{font-weight:650;margin:0 4px 4px}
 nav{display:flex;justify-content:space-between;align-items:center;gap:8px}button{font:inherit;padding:6px 14px;border-radius:8px;border:1px solid #8aa;background:#fff;cursor:pointer}button:disabled{opacity:.4;cursor:default}
-p{margin:.45em 0}.zad{font-size:15px}.chk{background:#eef7f4;border-left:4px solid #077867;padding:6px 10px;border-radius:6px;font-size:14.5px}.warn{background:#fff6ea;border-left:4px solid #a95416;padding:6px 10px;border-radius:6px;font-size:14.5px}
-.pills{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}.pills button{padding:2px 9px;font-size:13px}.pills button.on{background:#162e42;color:#fff}
-.grid{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,1fr);gap:10px;align-items:start}@media(max-width:760px){.grid{grid-template-columns:1fr}}
-svg{width:100%;display:block}svg text{font:.34px system-ui;paint-order:stroke;stroke:#fff;stroke-width:.06px;fill:#162e42}
-table{border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;margin-top:6px}td,th{border:1px solid #d5e0e4;padding:2px 6px;text-align:right}th{background:#f0f5f7}
-details{font-size:14px;margin-top:8px}label{display:flex;gap:8px;align-items:center}input[type=range]{flex:1}.tw{overflow-x:auto}
-figcaption .z{font-weight:400;font-size:13px;color:#4a6272;margin-left:6px}.why{background:#eef3fb;border-left:4px solid #286689;padding:6px 10px;border-radius:6px;font-size:14.5px;margin:.5em 0}.why p{margin:.35em 0}.why b:first-child{color:#286689}#c3{width:100%;height:min(72vw,560px);display:block;touch-action:pan-y;cursor:grab;border-radius:6px;background:#fbfdfe}.vw{display:flex;flex-wrap:wrap;gap:4px;margin:0 4px 6px}.vw button{padding:2px 9px;font-size:13px}.vw button.on{background:#162e42;color:#fff}
-.mot{display:flex;gap:8px;align-items:center;margin:6px 4px 0;font-size:13px;color:#4a6272}.mot input{flex:1;min-width:0}.mot button{padding:2px 12px}.g3{font-size:13.5px;color:#34505f;margin:6px 4px 0}#f3{margin:10px 0}</style>
-<div id="oblasti"></div><script src="oblasti.js"></script><script src="zum.js"></script><h1>Vežba IV · Transformacija tela, 2x3 → 3x4 → 4x5</h1>
+p{margin:.45em 0}.zad{font-size:15px}
+svg{width:100%;display:block;touch-action:manipulation}svg text{font:.34px system-ui;paint-order:stroke;stroke:#fff;stroke-width:.06px;fill:#162e42}
+.legend{font-size:13px;color:#4a6272}
+figcaption .z{font-weight:400;font-size:13px;color:#4a6272;margin-left:6px}
+.tw{overflow-x:auto}.tb{border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;margin-top:6px}.tb td,.tb th{border:1px solid #d5e0e4;padding:2px 6px;text-align:right}.tb th{background:#f0f5f7}.tb td:first-child{text-align:center}
+.pod{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:start}.pod figure{margin:0}@media(max-width:560px){.pod{grid-template-columns:1fr}}@media(min-width:1000px){.dva>#f3{grid-column:2;grid-row:1/span 2}.dva>#pod{grid-column:1;grid-row:2}}
+.ugl{font-size:14px;margin-top:8px}.ugl summary{cursor:pointer}.ugl label{display:flex;gap:8px;align-items:center}.ugl input[type=range]{flex:1;min-width:0}
+</style>
+<div id="oblasti"></div><script src="oblasti.js"></script><script src="zum.js"></script><script src="koraci.js"></script><script src="prostor.js"></script><h1>Vežba IV · Transformacija tela, 2x3 → 3x4 → 4x5</h1>
 <p class="zad">Nacrtaj prvu projekciju tela zadatog drugom projekcijom i aksonometrijom, ako je telo udaljeno 1 cm od frontalnice F (π₂). Zatim nađi tražene transformacije: π₃ uz osu 2x3, π₄ uz 3x4 i π₅ uz 4x5. Mere su u cm.</p>
 <section aria-live="polite"><nav><button id="prev">← Nazad</button><strong id="count"></strong><button id="next">Dalje →</button></nav>
 <h2 id="title" style="margin:.4em 0 .2em"></h2><div id="explain"></div><div class="pills" id="pills"></div>
-<details><summary>Promeni uglove osa (pravilo ostaje isto)</summary>
+<details class="ugl"><summary>Promeni uglove osa (pravilo ostaje isto)</summary>
 <label>ordinale 2→3 <input type="range" id="a3" min="-180" max="180" step="5"><output id="o3"></output></label>
 <label>ordinale 3→4 <input type="range" id="a4" min="-180" max="180" step="5"><output id="o4"></output></label>
 <label>ordinale 4→5 <input type="range" id="a5" min="-180" max="180" step="5"><output id="o5"></output></label>
 <button id="reset" style="margin-top:4px">Uglovi sa lista</button></details></section>
+<div class="dva"><div id="views"></div>
 <figure id="f3"><figcaption>3D · isti korak u prostoru<span class="z">vuci za okret</span></figcaption>
 <div class="vw" id="vw"><button data-v="koso" class="on">Koso</button><button data-v="spreda">Spreda = π₂</button><button data-v="odozgo">Odozgo = π₁</button><button data-v="norm" id="vnorm">Upravno na π₃</button></div>
 <canvas id="c3" role="img" aria-label="3D prikaz tela, ravni projekcija i transformacije"></canvas>
 <div class="mot" id="mot"><button id="playb" aria-label="Pusti pokret">▶</button><input type="range" id="msl" min="0" max="100" value="100" aria-label="Pokret"><span id="mlab"></span></div>
-<p class="g3" id="g3"></p></figure>
-<div class="grid"><div id="sheet"></div><div id="side"></div></div>
-<p style="font-size:13px;color:#4a6272">Pune linije su vidljive ivice, a isprekidane nevidljive. Vidljivost se računa za svaku projekciju posebno: tačka čija je slika u susednoj projekciji dalje od zajedničke ose bliža je oku.</p>
+<p class="g3" id="g3"></p></figure><div class="pod" id="pod"></div></div>
+<p class="legend">Plavo: π₁ i π₂ · zelenkasto: π₃ · ljubičasto: π₄ · narandžasto: π₅. Debela ružičasta duž je mera tačke H, debela crna mera tačke 1. Žuto: ono što crtaš u ovom potezu. Pune linije su vidljive ivice, a isprekidane zaklonjene.</p>
 <script>
 //V4-BEGIN
 // T-profil iz aksonometrije: ploca 4 x 1, rebro 2 x 1,5, duzina 4. Strana 1-8 je prednja (bliza oku pri pogledu na π2), A-H zadnja, 1 cm od F.
@@ -88,89 +88,175 @@ const img3=(f,v)=>a3(f.O,a3(m3(f.U,tOf(f,v)),m3(f.E,hOf(f,v)))),foot3=(f,v)=>a3(
 function foldPt(f,X,s){const th=s*Math.PI/2*Math.sign(dt3(f.Fd,cr3(f.U,f.E))),r=b3(X,f.O),c=Math.cos(th),sn=Math.sin(th);
   return a3(f.O,a3(a3(m3(r,c),m3(cr3(f.U,r),sn)),m3(f.U,dt3(f.U,r)*(1-c))));}
 //V4-END
-const $=id=>document.getElementById(id);
-const BL='#286689',GR='#077867',OR='#c0541a',PU='#6b46c1',GY='#9aa9b2',INK='#203849',COLN={1:'#286689',2:'#286689',3:'#0d9488',4:'#7c3aed',5:'#c0541a'};
-const f2=v=>(Math.round(v*100)/100).toFixed(2).replace('.',',');
-let ang={...ANG0},step=+(location.hash.match(/k=(\d+)/)||[0,0])[1]||0;
-const WHY4=["Aksonometrija prikazuje telo u prostoru, a π₂ je slika spreda. Prednja i zadnja strana imaju isti oblik i iste x i z, pa im se slike u π₂ poklapaju. Zato jedna tačka na crtežu nosi dva imena. Koja je bliža oku, čita se tek iz π₁.","π₁ i π₂ imaju isto x, pa je tlocrt na istoj ordinali kao nacrt. Udaljenost od F je koordinata y, a nju vidiš samo u π₁, kao rastojanje od ose 1x2. Zato se 1 cm nanosi u π₁, a ne u π₂. Gledano odozgo, ploča je iznad rebra i zaklanja ga, pa su ivice rebra isprekidane.","Nova ravan mora biti upravna na ravan koja ostaje. Samo tada je par π₂–π₃ ponovo obična Mongeova slika, u kojoj je osa zajednička prava dve ravni, a ordinale su upravne na nju. Zato se ordinala crta upravno na 2x3, ma pod kojim uglom je osa.","π₁ i π₃ su obe upravne na π₂, pa obe mere istu dužinu: udaljenost tačke od π₂. U π₁ je čitaš od ose 1x2, a u π₃ je nanosiš od ose 2x3. Zato se rastojanje uzima iz projekcije koja se zamenjuje. Udaljenost tačke od π₃ vidi se u π₂ kao rastojanje od ose 2x3, pa je oku bliža tačka koja je dalje od te ose.","Isto pravilo, za korak dalje: π₄ mora biti upravna na π₃ koja ostaje. Zato se osa 3x4 crta uz π₃, a ordinale iz π₃ idu upravno na nju.","π₂ i π₄ su obe upravne na π₃, pa obe mere udaljenost tačke od π₃. U π₂ se ona čita od ose 2x3, a u π₄ nanosi od 3x4. Zato se rastojanje uzima iz π₂, projekcije koja se zamenjuje, a ne iz π₁.","π₅ mora biti upravna na π₄ koja ostaje. Lanac je uvek isti: svaki novi par ravni je ponovo obična Mongeova slika.","π₃ i π₅ su obe upravne na π₄, pa obe mere udaljenost od π₄. Zato se rastojanje čita u π₃ od 3x4 i nanosi od 4x5. Vidljivost se čita u π₄: tačka dalja od ose 4x5 je dalja od π₅, dakle bliža oku koje gleda u π₅."];
-const steps=[
- {t:'Zadato: druga projekcija i aksonometrija',show:[2],e:'<p>Iz aksonometrije pročitaj telo. To je T-profil: gornja ploča je široka 4 i debela 1, rebro ispod nje je široko 2 i visoko 1,5, a dužina tela je 4. Strana 1–8 je prednja i ima oblik slova T. Strana A–H je ista, 4 cm iza nje. U π₂ se prednja i zadnja strana poklapaju, zato piše 1=A, 2=B i tako redom.</p>'},
- {t:'Prva projekcija — 1 cm od F',show:[1,2],e:'<p>Ordinale spusti iz π₂ upravno na osu 1x2. Zadnja strana A–H je 1 cm od frontalnice, pa je u π₁ 1 cm ispod ose. Prednja strana 1–8 je još 4 cm niže, na 5 cm. Odozgo se vidi samo ploča 4 × 4. Ivice rebra 3–C, 4–D, 5–E i 6–F su ispod ploče, pa su <b>isprekidane</b>.</p>',x:()=>'<p class="warn">Na tvom listu je strana 1–8 na samoj osi x (y = 0), a 1 cm je nanet u π₂, kao visina. Po tekstu zadatka 1 cm se meri od F, dakle u π₁. Po aksonometriji je strana 1–8 prednja, bliža oku. Ako je asistent dogovorio drugačiji raspored, π₃, π₄ i π₅ se samo pomere za tu razliku. Oblik se ne menja.</p>'},
- {t:'Osa 2x3 i ordinale',show:[1,2],ax:3,ord:3,e:'<p>Nova ravan π₃ stoji upravno na π₂, a π₂ <b>ostaje</b>. Povuci osu 2x3 pod zadatim uglom. Iz svake tačke druge projekcije povuci ordinalu upravno na 2x3, preko ose.</p>'},
- {t:'Treća projekcija π₃',show:[1,2,3],ax:3,ord:3,tr:3,e:'<p>Rastojanje uzimaš iz projekcije koja se <b>zamenjuje</b>, π₁, merenu od stare ose 1x2. Nanosiš ga od nove ose 2x3 po ordinali. To je ono „preskoči jedan korak unazad“. Na primer, za tačku H to je 1 cm, a za tačku 1 je 5 cm. Spoji tačke i odredi vidljivost: tačka čija je slika u π₂ dalje od ose 2x3 bliža je oku.</p>'},
- {t:'Osa 3x4 i ordinale',show:[1,2,3],ax:4,ord:4,e:'<p>Sada π₃ ostaje, a π₄ zamenjuje π₂. Osa 3x4 se crta uz treću projekciju. Ordinale idu iz π₃ upravno na 3x4.</p>'},
- {t:'Četvrta projekcija π₄',show:[1,2,3,4],ax:4,ord:4,tr:4,e:'<p>Rastojanje se meri u <b>π₂ od ose 2x3</b>, jer je π₂ projekcija koja se zamenjuje. Nanosi se od 3x4 po ordinali. Vidljivost čitaš u π₃: tačka dalja od 3x4 bliža je oku.</p>'},
- {t:'Osa 4x5 i ordinale',show:[1,2,3,4],ax:5,ord:5,e:'<p>π₄ ostaje, a π₅ zamenjuje π₃. Povuci osu 4x5 i ordinale iz π₄ upravno na nju.</p>'},
- {t:'Peta projekcija π₅',show:[1,2,3,4,5],ax:5,ord:5,tr:5,e:'<p>Rastojanje se meri u <b>π₃ od ose 3x4</b> i nanosi od 4x5. Pravilo je u svakom koraku isto: ordinala ide iz projekcije koja ostaje, a rastojanje iz one koja se zamenjuje. Vidljivost čitaš u π₄, preko ose 4x5.</p>'}
+//V4-POT-BEGIN
+// potezi po koracima: potez = [naslov, sta crtas, zasto]
+const POT=[
+[
+ ['Pročitaj telo','Još ne crtaš. Na aksonometriji nađi <span class="hl">ploču</span> široku 4 i debelu 1. Ispod nje je <span class="hl">rebro</span> široko 2 i visoko 1,5. Telo je dugo 4.','Aksonometrija je slika tela u prostoru. Sa nje čitaš oblik i mere pre nego što povučeš ijednu liniju.'],
+ ['Slika spreda, π₂','Iznad ose 1x2 nacrtaj <span class="hl">slovo T</span>: ploča 4 × 1 gore, rebro 2 × 1,5 ispod nje. Visinu iznad ose uzmi sa zadatog lista. Ovde je 1 cm.','π₂ je zid iza tela, a ti gledaš spreda. Vidiš širinu i visinu. Dužinu tela ne vidiš, jer ide pravo ka tebi.'],
+ ['Dva imena na jednoj tački','Uz svako teme upiši <span class="hl">dva imena</span>: 1=A, 2=B i tako do 8=H.','Prednja strana 1–8 i zadnja strana A–H imaju isti oblik. Gledano spreda, prednja tačno pokriva zadnju. Zato jedna tačka na crtežu nosi dva imena.']],
+[
+ ['Ordinale naniže','Iz svakog temena u π₂ spusti <span class="hl">ordinalu</span> upravno na osu 1x2. Produži je ispod ose.','Slika spreda i slika odozgo iste tačke imaju isto x. Zato leže jedna ispod druge, na istoj uspravnoj liniji.'],
+ ['Zadnja strana: 1 cm','Na svakoj ordinali označi tačku <span class="hl">1 cm ispod ose</span>. To su slike temena A do H.','Ispod ose meriš koliko je tačka daleko od zida π₂. Zadnja strana je 1 cm od zida. Spreda se to ne vidi, pa se nanosi ovde, u π₁.'],
+ ['Prednja strana: još 4 cm','Na istim ordinalama označi tačke <span class="hl">5 cm ispod ose</span>. To su slike temena 1 do 8.','Telo je dugo 4 cm. Prednja strana je zato 1 + 4 = 5 cm od zida. Temena koja su jedno iznad drugog, kao 1 i 2, odozgo padaju u istu tačku.'],
+ ['Spoji i odredi šta se vidi','Spoji tačke u <span class="hl">kvadrat 4 × 4</span>. Dve linije rebra unutar kvadrata nacrtaj isprekidano.','Odozgo vidiš samo ploču. Rebro je ispod nje, pa su njegove ivice zaklonjene. Zaklonjeno se crta isprekidano.']],
+[
+ ['Osa 2x3','Pored slike u π₂ povuci pravu pod zadatim uglom. To je <span class="hl">osa 2x3</span>.','Uvodiš novu ravan π₃, kao nov zid postavljen uspravno na π₂. Osa 2x3 je linija gde se ta dva zida dodiruju. π₂ ostaje, a π₃ dolazi umesto π₁.'],
+ ['Ordinale upravno na osu','Iz svakog temena u π₂ povuci <span class="hl">ordinalu</span> upravno na osu 2x3. Produži je preko ose.','Nov zid stoji upravno na stari. Zato tačka i njena nova slika leže na liniji upravnoj na osu, isto kao kod ose 1x2.']],
+[
+ ['Izmeri u π₁','Zabodi šestar u sliku tačke H u π₁ i otvori ga do ose 1x2. To je <span class="hl">1 cm</span>.','Tražiš koliko je H daleko od zida π₂. To se vidi u π₁, od ose 1x2. π₁ je slika koju menjaš, pa iz nje uzimaš meru.'],
+ ['Nanesi u π₃','Isti otvor nanesi na ordinalu tačke H, od ose 2x3. Tu je <span class="hl">H‴</span>, slika tačke H u π₃.','I π₁ i π₃ stoje upravno na π₂. Zato obe pokazuju isto: koliko je tačka daleko od π₂. Tačka se nije pomerila, pa je mera ista.'],
+ ['Isto za tačku 1','Izmeri sliku tačke 1 u π₁ do ose 1x2: <span class="hl">5 cm</span>. Nanesi to od ose 2x3 na ordinalu tačke 1.','Tačka 1 je na prednjoj strani, 5 cm od zida. Njena ordinala je ista kao za A, jer se 1 i A u π₂ poklapaju.'],
+ ['Ostale tačke','Ponovi za sve tačke. Zadnja strana A–H dobija <span class="hl">1 cm</span>, a prednja 1–8 dobija <span class="hl">5 cm</span>.','Cela zadnja strana je jednako daleko od π₂, i cela prednja takođe. Zato u π₃ nastaju dva reda tačaka, oba paralelna sa osom 2x3.'],
+ ['Spoji i odredi šta se vidi','Spoji tačke istim redom kao na telu. Zaklonjene ivice nacrtaj <span class="hl">isprekidano</span>.','U π₃ gledaš telo sa strane, duž zida π₂. Bliža ti je tačka čija je slika u π₂ dalje od ose 2x3. Ona zaklanja ono što je iza nje.']],
+[
+ ['Osa 3x4','Pored slike u π₃ povuci <span class="hl">osu 3x4</span> pod zadatim uglom.','Sada π₃ ostaje, a nova ravan π₄ dolazi umesto π₂. π₄ stoji upravno na π₃. Osa 3x4 je linija gde se dodiruju.'],
+ ['Ordinale upravno na osu','Iz svake tačke u π₃ povuci <span class="hl">ordinalu</span> upravno na osu 3x4. Produži je preko ose.','Pravilo je isto kao malopre. Nova ravan stoji upravno na staru, pa nova slika tačke leži na liniji upravnoj na osu.']],
+[
+ ['Izmeri u π₂','Zabodi šestar u sliku tačke H u π₂ i otvori ga do <span class="hl">ose 2x3</span>.','Sada tražiš koliko je H daleko od π₃. To se vidi u π₂, od ose 2x3. Meru uvek uzimaš iz slike koju menjaš, a sada je to π₂.'],
+ ['Nanesi u π₄','Isti otvor nanesi na ordinalu tačke H, od ose 3x4. Tu je <span class="hl">H<sup>IV</sup></span>, slika tačke H u π₄.','π₂ i π₄ stoje upravno na π₃. Zato obe pokazuju koliko je tačka daleko od π₃.'],
+ ['Isto za tačku 1','Izmeri sliku tačke 1 u π₂ do ose 2x3. Nanesi to od ose 3x4 na <span class="hl">ordinalu tačke 1</span>.','Mera ne ide iz π₁. π₁ nije upravna na π₃, pa ne pokazuje koliko je tačka daleko od nje. Zato se kaže: preskoči jednu sliku unazad.'],
+ ['Ostale tačke','Ponovi za svih 16 tačaka. Tačke 1 i A imaju <span class="hl">istu meru</span>, kao i 2 i B, i tako redom.','Tačke 1 i A se u π₂ poklapaju, pa su jednako daleko od ose 2x3. U π₄ ih razdvaja ordinala, jer su u π₃ na različitim mestima.'],
+ ['Spoji i odredi šta se vidi','Spoji tačke istim redom kao na telu. Zaklonjene ivice nacrtaj <span class="hl">isprekidano</span>.','Bliža ti je tačka čija je slika u π₃ dalje od ose 3x4. Vidljivost uvek čitaš u slici koja ostaje.']],
+[
+ ['Osa 4x5','Pored slike u π₄ povuci <span class="hl">osu 4x5</span> pod zadatim uglom.','π₄ ostaje, a π₅ dolazi umesto π₃. Svaki novi par ravni ponaša se kao običan par pod i zid.'],
+ ['Ordinale upravno na osu','Iz svake tačke u π₄ povuci <span class="hl">ordinalu</span> upravno na osu 4x5. Produži je preko ose.','π₅ stoji upravno na π₄. Zato nova slika svake tačke leži na liniji upravnoj na njihovu zajedničku osu.']],
+[
+ ['Izmeri u π₃','Zabodi šestar u sliku tačke H u π₃ i otvori ga do <span class="hl">ose 3x4</span>.','Tražiš koliko je H daleko od π₄. To se vidi u π₃, od ose 3x4, jer je π₃ slika koju sada menjaš.'],
+ ['Nanesi u π₅','Isti otvor nanesi na ordinalu tačke H, od ose 4x5. Tu je <span class="hl">H<sup>V</sup></span>, slika tačke H u π₅.','π₃ i π₅ stoje upravno na π₄. Zato obe pokazuju koliko je tačka daleko od π₄.'],
+ ['Isto za tačku 1','Izmeri sliku tačke 1 u π₃ do ose 3x4. Nanesi to od ose 4x5 na <span class="hl">ordinalu tačke 1</span>.','Postupak se ne menja. Ordinala dolazi iz slike koja ostaje, a mera iz slike koju menjaš.'],
+ ['Ostale tačke','Ponovi za svih 16 tačaka. Svaku meru uzmi iz π₃, <span class="hl">od ose 3x4</span>.','Mere se sada razlikuju od tačke do tačke. Zato svaku izmeri posebno i ne prepisuj je sa susedne.'],
+ ['Spoji i odredi šta se vidi','Spoji tačke istim redom kao na telu. Zaklonjene ivice nacrtaj <span class="hl">isprekidano</span>.','Bliža ti je tačka čija je slika u π₄ dalje od ose 4x5. Na kraju proveri: ivice koje su na telu paralelne ostaju paralelne u svakoj slici.']]
 ];
-function axisOf(P,n){const p=P[n],L=26;return n<=2?[[-1.5,0],[9,0]]:[[p.o[0]-p.u[0]*L,p.o[1]-p.u[1]*L],[p.o[0]+p.u[0]*L,p.o[1]+p.u[1]*L]];}
-function render(){
- const s=steps[step],P=planes(ang),o=[],pts=[],xy=p=>p.map(v=>+v.toFixed(3)).join(' ');
+//V4-POT-END
+//V4-FAZA-BEGIN
+// Sta je na listu posle poteza p u koraku k: spisak kljuceva. Kljuc koji prethodni potez nema crta se zuto.
+// os = osa, ord = ordinale, iv = ivice slike, im = imena, tk = nanete tacke, mj = mera u slici koja se menja, mn = ista mera u novoj slici.
+// Nova ravan n (3, 4, 5) dobija osu u koraku 2n-4, a sliku u koraku 2n-3. Ordinale i mere stoje samo dok traje njihov korak.
+const SVE=Array.from({length:16},(_,i)=>i),ZADNJE=SVE.slice(8),PRIMER=[['H',15],['1',0]];
+function stanje(k,p){
+  const at=(a,n)=>k>a||(k===a&&p>=n),S=['os1'];
+  if(at(0,1))S.push('iv2');if(at(0,2))S.push('im2');
+  if(k===1){S.push('ord1');if(p>=1)S.push('mn1:H');if(p>=2)S.push('mn1:1');}
+  if(at(1,1))S.push('tk1:z');if(at(1,2))S.push('tk1');if(at(1,3))S.push('iv1');
+  for(const n of [3,4,5]){const a=2*n-4,t=a+1;
+    if(at(a,0))S.push('os'+n);
+    if((k===a&&p>=1)||k===t)S.push('ord'+n);
+    if(k===t){S.push('mj'+n+':H');if(p>=1)S.push('mn'+n+':H');if(p>=2)S.push('mj'+n+':1','mn'+n+':1');}
+    if(at(t,1))S.push('tk'+n+':H');if(at(t,2))S.push('tk'+n+':1');if(at(t,3))S.push('tk'+n);if(at(t,4))S.push('iv'+n);}
+  return S;
+}
+// np(k) = broj poteza koraka k; prvi potez nema prethodnika, pa u njemu nista nije zuto
+const prethodno=(k,p,np)=>p>0?stanje(k,p-1):k>0?stanje(k-1,np(k-1)-1):stanje(0,0);
+// temena cije su tacke u slici n vec nanete
+const tacke=(n,S)=>n===2?(S.includes('im2')?SVE:[]):S.includes('tk'+n)?SVE:n===1?(S.includes('tk1:z')?ZADNJE:[]):PRIMER.filter(q=>S.includes('tk'+n+':'+q[0])).map(q=>q[1]);
+//V4-FAZA-END
+const $=id=>document.getElementById(id);
+const BL='#286689',GY='#9aa9b2',INK='#203849',YL='#ffd54a',MH='#d81b60',M1='#111827',COLN={1:'#286689',2:'#286689',3:'#0d9488',4:'#7c3aed',5:'#c0541a'};
+const f2=v=>(Math.round(v*100)/100).toFixed(2).replace('.',','),pi=n=>'π'+'₁₂₃₄₅'[n-1];
+let ang={...ANG0},step=0,pk=0;
+const at=(k,n)=>step>k||(step===k&&pk>=n),hi=(k,n)=>step===k&&pk===n;
+const WHY4=["Aksonometrija prikazuje telo u prostoru, a π₂ je slika spreda. Prednja i zadnja strana imaju isti oblik i iste x i z, pa im se slike u π₂ poklapaju. Zato jedna tačka na crtežu nosi dva imena. Koja je bliža oku, čita se tek iz π₁.","π₁ i π₂ imaju isto x, pa je tlocrt na istoj ordinali kao nacrt. Udaljenost od F je koordinata y, a nju vidiš samo u π₁, kao rastojanje od ose 1x2. Zato se 1 cm nanosi u π₁, a ne u π₂. Gledano odozgo, ploča je iznad rebra i zaklanja ga, pa su ivice rebra isprekidane.","Nova ravan mora biti upravna na ravan koja ostaje. Samo tada je par π₂–π₃ ponovo obična Mongeova slika, u kojoj je osa zajednička prava dve ravni, a ordinale su upravne na nju. Zato se ordinala crta upravno na 2x3, ma pod kojim uglom je osa.","π₁ i π₃ su obe upravne na π₂, pa obe mere istu dužinu: udaljenost tačke od π₂. U π₁ je čitaš od ose 1x2, a u π₃ je nanosiš od ose 2x3. Zato se rastojanje uzima iz projekcije koja se zamenjuje. Udaljenost tačke od π₃ vidi se u π₂ kao rastojanje od ose 2x3, pa je oku bliža tačka koja je dalje od te ose.","Isto pravilo, za korak dalje: π₄ mora biti upravna na π₃ koja ostaje. Zato se osa 3x4 crta uz π₃, a ordinale iz π₃ idu upravno na nju.","π₂ i π₄ su obe upravne na π₃, pa obe mere udaljenost tačke od π₃. U π₂ se ona čita od ose 2x3, a u π₄ nanosi od 3x4. Zato se rastojanje uzima iz π₂, projekcije koja se zamenjuje, a ne iz π₁.","π₅ mora biti upravna na π₄ koja ostaje. Lanac je uvek isti: svaki novi par ravni je ponovo obična Mongeova slika.","π₃ i π₅ su obe upravne na π₄, pa obe mere udaljenost od π₄. Zato se rastojanje čita u π₃ od 3x4 i nanosi od 4x5. Vidljivost se čita u π₄: tačka dalja od ose 4x5 je dalja od π₅, dakle bliža oku koje gleda u π₅."];
+// korak: t naslov, u uvod u jednoj recenici, show slike koje korak na kraju ima, ax nova osa, tr nova slika, e sire objasnjenje
+const steps=[
+ {t:'Zadato: druga projekcija i aksonometrija',u:'Zadate su slika spreda (π₂) i aksonometrija. Prvo pročitaj telo, pa ga nacrtaj spreda.',show:[2],e:'<p>Iz aksonometrije pročitaj telo. To je T-profil: gornja ploča je široka 4 i debela 1, rebro ispod nje je široko 2 i visoko 1,5, a dužina tela je 4. Strana 1–8 je prednja i ima oblik slova T. Strana A–H je ista, 4 cm iza nje. U π₂ se prednja i zadnja strana poklapaju, zato piše 1=A, 2=B i tako redom.</p>'},
+ {t:'Prva projekcija — 1 cm od F',u:'Crtaš sliku odozgo, π₁. Telo je 1 cm od zida π₂, a to je frontalnica F.',show:[1,2],e:'<p>Ordinale spusti iz π₂ upravno na osu 1x2. Zadnja strana A–H je 1 cm od frontalnice, pa je u π₁ 1 cm ispod ose. Prednja strana 1–8 je još 4 cm niže, na 5 cm. Odozgo se vidi samo ploča 4 × 4. Ivice rebra 3–C, 4–D, 5–E i 6–F su ispod ploče, pa su <b>isprekidane</b>.</p>'},
+ {t:'Osa 2x3 i ordinale',u:'Uvodiš novu ravan π₃ uz osu 2x3. Slika u π₂ ostaje.',show:[1,2],ax:3,e:'<p>Nova ravan π₃ stoji upravno na π₂, a π₂ <b>ostaje</b>. Povuci osu 2x3 pod zadatim uglom. Iz svake tačke druge projekcije povuci ordinalu upravno na 2x3, preko ose.</p>'},
+ {t:'Treća projekcija π₃',u:'Crtaš treću sliku, π₃. Meru uzimaš iz π₁, jer π₃ dolazi umesto nje.',show:[1,2,3],ax:3,tr:3,e:'<p>Rastojanje uzimaš iz projekcije koja se <b>zamenjuje</b>, π₁, merenu od stare ose 1x2. Nanosiš ga od nove ose 2x3 po ordinali. To je ono „preskoči jedan korak unazad“. Na primer, za tačku H to je 1 cm, a za tačku 1 je 5 cm. Spoji tačke i odredi vidljivost: tačka čija je slika u π₂ dalje od ose 2x3 bliža je oku.</p>'},
+ {t:'Osa 3x4 i ordinale',u:'Uvodiš π₄ uz osu 3x4. Slika u π₃ ostaje.',show:[1,2,3],ax:4,e:'<p>Sada π₃ ostaje, a π₄ zamenjuje π₂. Osa 3x4 se crta uz treću projekciju. Ordinale idu iz π₃ upravno na 3x4.</p>'},
+ {t:'Četvrta projekcija π₄',u:'Crtaš četvrtu sliku, π₄. Meru uzimaš iz π₂, jer π₄ dolazi umesto nje.',show:[1,2,3,4],ax:4,tr:4,e:'<p>Rastojanje se meri u <b>π₂ od ose 2x3</b>, jer je π₂ projekcija koja se zamenjuje. Nanosi se od 3x4 po ordinali. Vidljivost čitaš u π₃: tačka dalja od 3x4 bliža je oku.</p>'},
+ {t:'Osa 4x5 i ordinale',u:'Uvodiš π₅ uz osu 4x5. Slika u π₄ ostaje.',show:[1,2,3,4],ax:5,e:'<p>π₄ ostaje, a π₅ zamenjuje π₃. Povuci osu 4x5 i ordinale iz π₄ upravno na nju.</p>'},
+ {t:'Peta projekcija π₅',u:'Crtaš petu sliku, π₅. Meru uzimaš iz π₃, jer π₅ dolazi umesto nje.',show:[1,2,3,4,5],ax:5,tr:5,e:'<p>Rastojanje se meri u <b>π₃ od ose 3x4</b> i nanosi od 4x5. Pravilo je u svakom koraku isto: ordinala ide iz projekcije koja ostaje, a rastojanje iz one koja se zamenjuje. Vidljivost čitaš u π₄, preko ose 4x5.</p>'}
+];
+const np=k=>POT[k].length;
+// geometrija za trenutne uglove osa: ravni lista, okviri u prostoru i vidljivost ivica po slici
+let GEO=null,GK='';
+function geo(){const key=[3,4,5].map(n=>ang[n]).join();if(GK!==key){const P=planes(ang),F=frames3(P),R={};for(const n of [1,2,3,4,5])R[n]=edgeRuns(P[n]);GEO={P,F,R};GK=key;}return GEO;}
+function faza(){const S=stanje(step,pk),Sp=prethodno(step,pk,np);return {S,Sp,ima:q=>S.includes(q),nov:q=>S.includes(q)&&!Sp.includes(q)};}
+function kontrola(){
+ const s=steps[step],{P}=geo();
+ if(step===0)return '<p class="chk">Kontrola: ploča je 4 × 1, rebro 2 × 1,5, a telo je dugo 4. U π₂ ima 8 tačaka i svaka nosi dva imena.</p>';
+ if(step===1)return '<p class="chk">Kontrola: zadnja strana je <b>'+f2(YB)+'</b> cm ispod ose 1x2, a prednja <b>'+f2(YB+DEP)+'</b> cm. Slika odozgo je kvadrat 4 × 4.</p>'+
+  '<p class="warn">Na tvom listu je strana 1–8 na samoj osi x (y = 0), a 1 cm je nanet u π₂, kao visina. Po tekstu zadatka 1 cm se meri od F, dakle u π₁. Po aksonometriji je strana 1–8 prednja, bliža oku. Ako je asistent dogovorio drugačiji raspored, π₃, π₄ i π₅ se samo pomere za tu razliku. Oblik se ne menja.</p>';
+ if(s.tr){const p=P[s.tr];return '<p class="chk">Kontrola: tačka H ima <b>'+f2(p.h(VX[15]))+'</b> cm i u '+pi(p.j)+' i u '+pi(s.tr)+'. Tačka 1 ima <b>'+f2(p.h(VX[0]))+'</b> cm. Sve mere su u tabeli „Prenos u '+pi(s.tr)+'“ ispod crteža.</p>';}
+ return '<p class="chk">Kontrola: sve ordinale su paralelne među sobom i sa osom '+P[s.ax].k+'x'+s.ax+' grade prav ugao.</p>';
+}
+function sheet(){
+ const {P,R}=geo(),{S,Sp,ima,nov}=faza(),s=steps[step],o=[],hlo=[],tx=[],pts=[],xy=p=>p.map(v=>+v.toFixed(3)).join(' ');
  const L=(a,b,c,w=.05,d='')=>o.push(`<path d="M${xy(a)}L${xy(b)}" stroke="${c}" stroke-width="${w}" fill="none"${d?` stroke-dasharray="${d}"`:''}/>`);
- const T=(p,t,c=INK,cls='')=>o.push(`<text x="${p[0]}" y="${p[1]}" style="fill:${c}"${cls}>${t}</text>`);
- const shown=new Set(s.show);
+ // zuto ide u poseban sloj ispod linija i oznaka
+ const HL=(a,b,w=.24)=>hlo.push(`<path d="M${xy(a)}L${xy(b)}" stroke="${YL}" stroke-width="${w}" stroke-linecap="round" fill="none"/>`);
+ const HD=p=>hlo.push(`<circle cx="${+p[0].toFixed(3)}" cy="${+p[1].toFixed(3)}" r=".3" fill="${YL}"/>`);
+ const T=(p,t,c=INK,st='')=>tx.push(`<text x="${+p[0].toFixed(3)}" y="${+p[1].toFixed(3)}" style="fill:${c}${st}">${t}</text>`);
+ const ORD='.08 .08';
+ // okvir crteza: sve slike koje ovaj korak ima na kraju, da crtez miruje dok potezi idu
+ const box=new Set(s.show);if(s.ax)box.add(s.ax);for(const n of box)VX.forEach(v=>pts.push(P[n].img(v)));
  // ordinale
- if(s.ord){const n=s.ord,p=P[n],k=p.k;VX.forEach(v=>{const a=P[k].img(v),t=d2(s2(a,p.o),p.u),f=[p.o[0]+p.u[0]*t,p.o[1]+p.u[1]*t],end=s.tr?p.img(v):[f[0]+p.nu[0]*.8,f[1]+p.nu[1]*.8];L(a,end,GY,.018,'.08 .08');});}
- if(step===1)VX.forEach(v=>L(P[2].img(v),P[1].img(v),GY,.018,'.08 .08'));
- // tela u prikazanim projekcijama
- for(const n of s.show){const pl=P[n],img=VX.map(pl.img),cl=VX.map(pl.close);img.forEach(p=>pts.push(p));
-   const ER=edgeRuns(pl);for(const hidPass of [true,false])for(const e of ER)for(const r of e.runs){if(r.hid!==hidPass)continue;const A=img[e.a],B=img[e.b],p=t=>[A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t];L(p(r.t0),p(r.t1),COLN[n],.06,r.hid?'.18 .12':'');}
+ if(ima('ord1'))VX.forEach(v=>{const a=P[2].img(v),b=[a[0],YB+DEP+.5];if(nov('ord1'))HL(a,b,.1);L(a,b,GY,.018,ORD);});
+ for(const n of [3,4,5])if(ima('ord'+n)){const p=P[n];VX.forEach(v=>{const a=P[p.k].img(v),q=p.img(v),b=[q[0]+p.nu[0]*.4,q[1]+p.nu[1]*.4];if(nov('ord'+n))HL(a,b,.1);L(a,b,GY,.018,ORD);});}
+ // slike tela: nanete tacke, pa ivice sa vidljivoscu
+ for(const n of [1,2,3,4,5]){const pl=P[n],img=VX.map(pl.img),cl=VX.map(pl.close),ids=tacke(n,S),stare=tacke(n,Sp),iv=ima('iv'+n);
+   if(iv)for(const hidPass of [true,false])for(const e of R[n])for(const r of e.runs){if(r.hid!==hidPass)continue;const A=img[e.a],B=img[e.b],p=t=>[A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t];if(nov('iv'+n))HL(p(r.t0),p(r.t1),.2);L(p(r.t0),p(r.t1),COLN[n],.06,r.hid?'.18 .12':'');}
+   if(!iv&&n!==2)ids.forEach(i=>o.push(`<circle cx="${+img[i][0].toFixed(3)}" cy="${+img[i][1].toFixed(3)}" r=".075" fill="${COLN[n]}"/>`));
+   ids.filter(i=>!stare.includes(i)).forEach(i=>HD(img[i]));
    // oznake: tacke koje se poklapaju pisu se zajedno, bliza oku prva
    const c=img.reduce((s,p)=>[s[0]+p[0]/16,s[1]+p[1]/16],[0,0]),grp=[];
-   img.forEach((p,i)=>{let g=grp.find(g=>Math.hypot(...s2(g.p,p))<1e-6);if(!g)grp.push(g={p,ids:[]});g.ids.push(i);});
+   ids.forEach(i=>{const p=img[i];let g=grp.find(g=>Math.hypot(...s2(g.p,p))<1e-6);if(!g)grp.push(g={p,ids:[]});g.ids.push(i);});
    for(const g of grp){g.ids.sort((a,b)=>cl[b]-cl[a]);const nb=[];EDG.forEach(([a,b])=>{for(const [x,y] of [[a,b],[b,a]])if(g.ids.includes(x)&&Math.hypot(...s2(img[y],g.p))>1e-6)nb.push(img[y]);});let d=nb.length?s2(g.p,nb.reduce((s,p)=>[s[0]+p[0]/nb.length,s[1]+p[1]/nb.length],[0,0])):s2(g.p,c);if(Math.hypot(...d)<1e-6)d=s2(g.p,c);const l=Math.hypot(...d)||1,q=[g.p[0]+d[0]/l*.38-.12*g.ids.length,g.p[1]+d[1]/l*.38+.12];T(q,g.ids.map(i=>NM[i]).join('='),COLN[n]);}
-   const lab=[c[0],Math.max(...img.map(p=>p[1]))+.9];if(n<=2)T(n===1?[-1.3,Math.max(...img.map(p=>p[1]))+.6]:[-1.3,-.4],'π'+'₁₂₃₄₅'[n-1],COLN[n]);else T([c[0]-.3,c[1]+.15],'π'+'₁₂₃₄₅'[n-1],COLN[n]+';font-size:.55px;opacity:.5');}
+   if(n===2&&iv)T([-1.3,-.4],pi(2),COLN[2]);
+   if(n===1&&step>=1)T([-1.3,Math.max(...img.map(p=>p[1]))+.6],pi(1),COLN[1]);
+   if(n>=3&&iv)T([c[0]-.3,c[1]+.15],pi(n),COLN[n],';font-size:.55px;opacity:.5');}
  // ose
  L([-1.5,0],[9,0],INK,.04);T([8.6,-.15],'1x2');
- for(const n of [3,4,5]){if(!(shown.has(n)||s.ax===n))continue;const [a,b]=axisOf(P,n),p=P[n];
-   // skrati osu na okolinu tela
-   const img=VX.map(P[p.k].img),ts=img.map(q=>d2(s2(q,p.o),p.u)),t0=Math.min(...ts)-1.2,t1=Math.max(...ts)+1.2,A=[p.o[0]+p.u[0]*t0,p.o[1]+p.u[1]*t0],B=[p.o[0]+p.u[0]*t1,p.o[1]+p.u[1]*t1];
-   L(A,B,INK,.04);pts.push(A,B);T([B[0]+.1,B[1]],p.k+'x'+n);}
- // primer prenosa: tacka H (indeks 15) i 1 (indeks 0) — isto rastojanje u zamenjenoj i novoj projekciji
- let tab='';
- if(s.tr){const n=s.tr,p=P[n],k=p.k,j=p.j,ex=[15,0],cols=[PU,OR];
-   ex.forEach((i,m)=>{const v=VX[i],qj=P[j].img(v),Pk=P[k],t=d2(s2(qj,Pk.o),Pk.u),fj=[Pk.o[0]+Pk.u[0]*t,Pk.o[1]+Pk.u[1]*t],qn=p.img(v),tn=d2(s2(qn,p.o),p.u),fn=[p.o[0]+p.u[0]*tn,p.o[1]+p.u[1]*tn];
-     L(qj,fj,cols[m],.09);L(fn,qn,cols[m],.09);T([(qn[0]+fn[0])/2+.15,(qn[1]+fn[1])/2],f2(p.h(v)),cols[m]);T([(qj[0]+fj[0])/2+.15,(qj[1]+fj[1])/2],f2(p.h(v)),cols[m]);});
-   const ax=(j<=2&&k<=2)?'1x2':P[k].k+'x'+k;
-   tab=`<figure><figcaption>Prenos u π${n}</figcaption><div class="tw"><table><thead><tr><th>tačka</th><th>d(π${j}, ${ax})</th><th>d(π${n}, ${k}x${n})</th></tr></thead><tbody>`+
-     VX.map((v,i)=>`<tr><td style="text-align:center">${NM[i]}</td><td>${f2(p.h(v))}</td><td>${f2(Math.abs(d2(s2(p.img(v),p.o),p.nu)))}</td></tr>`).join('')+`</tbody></table></div><p style="font-size:13px">Obe kolone moraju biti iste. Ljubičasto je primer za H, narandžasto za 1.</p></figure>`;}
- const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),m=1.2,vb=[Math.min(...xs,-1.6)-m,Math.min(...ys)-m,Math.max(...xs,9)-Math.min(...xs,-1.6)+2*m,Math.max(...ys)-Math.min(...ys)+2*m];
- sheet.innerHTML=`<figure><figcaption>Crtež</figcaption><svg data-zum="list" viewBox="${vb.map(v=>+v.toFixed(2)).join(' ')}" role="img" aria-label="Crtež, ${s.t}">${o.join('')}</svg></figure>`;
- side.innerHTML=axo()+tab;
- count.textContent=(step+1)+' / '+steps.length;title.textContent=s.t;explain.innerHTML=s.e+'<div class="why"><p><b>Zašto ovako?</b> '+WHY4[step]+'</p></div>'+(s.x?s.x():'');prev.disabled=step===0;next.disabled=step===steps.length-1;
- pills.innerHTML=steps.map((t,i)=>`<button class="${i===step?'on':''}" data-k="${i}" title="${t.t}">${i+1}</button>`).join('');
- history.replaceState(null,'','#k='+step);for(const n of [3,4,5]){$('a'+n).value=ang[n];$('o'+n).textContent=ang[n]+'°';}
- show3();
+ for(const n of [3,4,5]){if(!ima('os'+n))continue;const p=P[n],im=VX.map(P[p.k].img),ts=im.map(q=>d2(s2(q,p.o),p.u)),t0=Math.min(...ts)-1.2,t1=Math.max(...ts)+1.2,A=[p.o[0]+p.u[0]*t0,p.o[1]+p.u[1]*t0],B=[p.o[0]+p.u[0]*t1,p.o[1]+p.u[1]*t1];
+   if(nov('os'+n))HL(A,B);L(A,B,INK,.04);pts.push(A,B);T([B[0]+.1,B[1]],p.k+'x'+n);}
+ // mere tacaka H i 1: ista duz u slici koja se menja i u novoj slici
+ const mera=(a,b,c,v,novo)=>{if(novo)HL(a,b,.3);L(a,b,c,.09);T([(a[0]+b[0])/2+.15,(a[1]+b[1])/2],f2(v),c);};
+ PRIMER.forEach(([q,i],m)=>{const v=VX[i],c=[MH,M1][m];
+   if(ima('mn1:'+q)){const a=P[1].img(v);mera([a[0],0],a,c,a[1],nov('mn1:'+q));}
+   for(const n of [3,4,5]){const p=P[n],Pk=P[p.k];
+     if(ima('mj'+n+':'+q)){const a=P[p.j].img(v),t=d2(s2(a,Pk.o),Pk.u);mera(a,[Pk.o[0]+Pk.u[0]*t,Pk.o[1]+Pk.u[1]*t],c,p.h(v),nov('mj'+n+':'+q));}
+     if(ima('mn'+n+':'+q)){const b=p.img(v),t=d2(s2(b,p.o),p.u);mera([p.o[0]+p.u[0]*t,p.o[1]+p.u[1]*t],b,c,p.h(v),nov('mn'+n+':'+q));}}});
+ const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),m=1.2,x0=Math.min(...xs,-1.6),y0=Math.min(...ys,-.6),vb=[x0-m,y0-m,Math.max(...xs,9)-x0+2*m,Math.max(...ys,.6)-y0+2*m];
+ return `<figure><figcaption>Crtež<span class="z">${s.t}</span></figcaption><svg data-zum="list" viewBox="${vb.map(v=>+v.toFixed(2)).join(' ')}" role="img" aria-label="Crtež, ${s.t}">${hlo.join('')}${o.join('')}${tx.join('')}</svg></figure>`;
+}
+function tabela(){
+ const s=steps[step];if(!s.tr)return '';
+ const {P}=geo(),n=s.tr,p=P[n],k=p.k,j=p.j,ax=j<=2&&k<=2?'1x2':P[k].k+'x'+k,boja=i=>i===15?MH:i===0?M1:'';
+ return `<figure><figcaption>Prenos u ${pi(n)}</figcaption><div class="tw"><table class="tb"><thead><tr><th>tačka</th><th>d(${pi(j)}, ${ax})</th><th>d(${pi(n)}, ${k}x${n})</th></tr></thead><tbody>`+
+   VX.map((v,i)=>`<tr${boja(i)?` style="color:${boja(i)};font-weight:650"`:''}><td>${NM[i]}</td><td>${f2(p.h(v))}</td><td>${f2(Math.abs(d2(s2(p.img(v),p.o),p.nu)))}</td></tr>`).join('')+`</tbody></table></div><p style="font-size:13px">Obe kolone moraju biti iste. Ružičasto je mera tačke H, a crno tačke 1.</p></figure>`;
 }
 function axo(){ // ortogonalna aksonometrija: oko spreda, zdesna i odozgo
  const w=[.55,1,.75],wl=Math.hypot(...w),W=w.map(v=>v/wl),u=[W[1],-W[0],0].map(v=>v/Math.hypot(W[1],W[0])),up=[u[1]*W[2]-u[2]*W[1],u[2]*W[0]-u[0]*W[2],u[0]*W[1]-u[1]*W[0]];
  const pl={img:v=>[v[0]*u[0]+v[1]*u[1]+v[2]*u[2],-(v[0]*up[0]+v[1]*up[1]+v[2]*up[2])],close:v=>v[0]*W[0]+v[1]*W[1]+v[2]*W[2]};
- const img=VX.map(pl.img),o=[],xy=p=>p.map(v=>+v.toFixed(3)).join(' ');
- for(const e of edgeRuns(pl))for(const r of e.runs){const A=img[e.a],B=img[e.b],p=t=>[A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t];o.push(`<path d="M${xy(p(r.t0))}L${xy(p(r.t1))}" stroke="${BL}" stroke-width=".05" fill="none"${r.hid?' stroke-dasharray=".15 .1"':''}/>`);}
+ const img=VX.map(pl.img),o=[],hlo=[],xy=p=>p.map(v=>+v.toFixed(3)).join(' ');
+ if(!axo.R)axo.R=edgeRuns(pl);
+ for(const e of axo.R)for(const r of e.runs){const A=img[e.a],B=img[e.b],p=t=>[A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t],d=`M${xy(p(r.t0))}L${xy(p(r.t1))}`;
+   if(hi(0,0)&&!r.hid)hlo.push(`<path d="${d}" stroke="${YL}" stroke-width=".2" stroke-linecap="round" fill="none"/>`);
+   o.push(`<path d="${d}" stroke="${BL}" stroke-width=".05" fill="none"${r.hid?' stroke-dasharray=".15 .1"':''}/>`);}
  const c=img.reduce((s,p)=>[s[0]+p[0]/16,s[1]+p[1]/16],[0,0]);img.forEach((p,i)=>{const d=s2(p,c),l=Math.hypot(...d);o.push(`<text x="${p[0]+d[0]/l*.3-.1}" y="${p[1]+d[1]/l*.3+.12}">${NM[i]}</text>`);});
  const xs=img.map(p=>p[0]),ys=img.map(p=>p[1]),m=.8;
- return `<figure><figcaption>Aksonometrija</figcaption><svg data-zum="akso" viewBox="${[Math.min(...xs)-m,Math.min(...ys)-m,Math.max(...xs)-Math.min(...xs)+2*m,Math.max(...ys)-Math.min(...ys)+2*m].map(v=>+v.toFixed(2)).join(' ')}" role="img" aria-label="Aksonometrijski prikaz tela">${o.join('')}</svg></figure>`;
+ return `<figure><figcaption>Aksonometrija</figcaption><svg data-zum="akso" viewBox="${[Math.min(...xs)-m,Math.min(...ys)-m,Math.max(...xs)-Math.min(...xs)+2*m,Math.max(...ys)-Math.min(...ys)+2*m].map(v=>+v.toFixed(2)).join(' ')}" role="img" aria-label="Aksonometrijski prikaz tela">${hlo.join('')}${o.join('')}</svg></figure>`;
 }
 
 // ===== 3D prikaz =====
-const HINT4=["Telo stoji ispred zida π₂. Sivi zraci idu od svakog temena upravno na zid. Prednje teme 1 i zadnje A leže na istom zraku, pa im je slika na zidu ista tačka: 1=A. Zato se iz same π₂ ne vidi koliko je telo daleko od zida.","Zraci sada padaju na pod π₁. Ljubičasta duž u prostoru je udaljenost zadnjeg temena H od zida: tačno 1 cm. Ista duž se vidi na podu, od H′ do ose 1x2. Teme, slika na zidu, podnožje na osi i slika na podu čine pravougaonik, a naspramne stranice su mu jednake. Zato se 1 cm nanosi u π₁. Pokret obara pod oko ose 1x2 u ravan zida i tako nastaje list sa dve projekcije.","Nova ravan π₃ stoji upravno na zid, kroz osu 2x3. Zraci ka π₃ su paralelni sa zidom. Teme, slika na zidu, podnožje na osi i slika u π₃ čine pravougaonik koji je upravan na osu. Njegova stranica na zidu je ordinala, i zato je ordinala upravna na 2x3. Dugme „Upravno na π₃“ gleda tačno u novu ravan.","Iste boje znače istu dužinu. Teme–zid u prostoru, H′–osa 1x2 na podu i slika u π₃–osa 2x3 su tri iste duži. Sve tri su udaljenost temena od π₂. Zato rastojanje uzimaš iz π₁ i nanosiš u π₃. Pokret obara π₃ oko 2x3 u ravan zida. Tada su π₂ i π₃ običan list, a ordinala je prava upravna na osu.","π₄ stoji upravno na π₃, kroz osu 3x4. Zraci ka π₄ su paralelni sa π₃, pa je ordinala u π₃ upravna na 3x4. Pod i zid su sada samo pozadina.","Ista slika, korak dalje. Teme–π₃ u prostoru, slika u π₂–osa 2x3 i slika u π₄–osa 3x4 su tri iste duži, jer su sve tri udaljenost od π₃. Zato rastojanje dolazi iz π₂, a ne iz π₁. Pokret obara π₄ oko 3x4 u ravan π₃.","π₅ stoji upravno na π₄, kroz osu 4x5. Zraci ka π₅ su paralelni sa π₄, pa je ordinala u π₄ upravna na 4x5.","Udaljenost od π₄ vidi se tri puta: u prostoru, u π₃ od ose 3x4 i u π₅ od ose 4x5. Pokret obara π₅ oko 4x5 u ravan π₄. Dugme „Upravno na π₅“ pokazuje istu sliku kao list, samo zaokrenutu."];
+const HINT4=["Telo stoji ispred zida π₂. Sivi zraci idu od svakog temena upravno na zid. Prednje teme 1 i zadnje A leže na istom zraku, pa im je slika na zidu ista tačka: 1=A. Zato se iz same π₂ ne vidi koliko je telo daleko od zida.","Zraci sada padaju na pod π₁. Ružičasta duž u prostoru je udaljenost zadnjeg temena H od zida: tačno 1 cm. Ista duž se vidi na podu, od slike tačke H do ose 1x2. Teme, slika na zidu, podnožje na osi i slika na podu čine pravougaonik, a naspramne stranice su mu jednake. Zato se 1 cm nanosi u π₁. U poslednjem potezu pokret obara pod oko ose 1x2 u ravan zida i tako nastaje list sa dve projekcije.","Nova ravan π₃ stoji upravno na zid, kroz osu 2x3. Zraci ka π₃ su paralelni sa zidom. Teme, slika na zidu, podnožje na osi i slika u π₃ čine pravougaonik koji je upravan na osu. Njegova stranica na zidu je ordinala, i zato je ordinala upravna na 2x3. Dugme „Upravno na π₃“ gleda tačno u novu ravan.","Iste boje znače istu dužinu. Teme–zid u prostoru, slika na podu–osa 1x2 i slika u π₃–osa 2x3 su tri iste duži. Sve tri su udaljenost temena od π₂. Zato rastojanje uzimaš iz π₁ i nanosiš u π₃. U poslednjem potezu pokret obara π₃ oko 2x3 u ravan zida. Tada su π₂ i π₃ običan list, a ordinala je prava upravna na osu.","π₄ stoji upravno na π₃, kroz osu 3x4. Zraci ka π₄ su paralelni sa π₃, pa je ordinala u π₃ upravna na 3x4. Pod i zid su sada samo pozadina.","Ista slika, korak dalje. Teme–π₃ u prostoru, slika u π₂–osa 2x3 i slika u π₄–osa 3x4 su tri iste duži, jer su sve tri udaljenost od π₃. Zato rastojanje dolazi iz π₂, a ne iz π₁. U poslednjem potezu pokret obara π₄ oko 3x4 u ravan π₃.","π₅ stoji upravno na π₄, kroz osu 4x5. Zraci ka π₅ su paralelni sa π₄, pa je ordinala u π₄ upravna na 4x5.","Udaljenost od π₄ vidi se tri puta: u prostoru, u π₃ od ose 3x4 i u π₅ od ose 4x5. U poslednjem potezu pokret obara π₅ oko 4x5 u ravan π₄. Dugme „Upravno na π₅“ pokazuje istu sliku kao list, samo zaokrenutu."];
 const MOT4={1:'obaranje π₁ u π₂',3:'obaranje π₃ u π₂',5:'obaranje π₄ u π₃',7:'obaranje π₅ u π₄'};
-const VIEW={koso:[.75,.42],spreda:[0,0],odozgo:[0,Math.PI/2]};
-let yaw=VIEW.koso[0],pitch=VIEW.koso[1],ms=1,animId=0,shown3=-1,G3=null,vmode='koso';
 const rgba=(hex,a)=>'rgba('+[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)).join(',')+','+a+')';
-const P3=p=>{const c=Math.cos(yaw),s=Math.sin(yaw),x1=p[0]*c-p[1]*s,y1=p[0]*s+p[1]*c,cp=Math.cos(pitch),sp=Math.sin(pitch);return [x1,p[2]*cp-y1*sp,y1*cp+p[2]*sp];};
 const lerp3=(A,B,t)=>a3(A,m3(b3(B,A),t));
-// koja ravan je nova u koraku, koja ostaje (k) i koja se zamenjuje (j)
-function cfg3(){const s=steps[step],n=s.tr||s.ax||(step===1?1:2),f=G3.F[n];return {n,k:f.k,j:f.j,img:step<2||!!s.tr,fold:!!MOT4[step]};}
-function prep3(){const P=planes(ang),F=frames3(P),R={};for(const n of [1,2,3,4,5])R[n]=edgeRuns(P[n],80);G3={P,F,R};}
+// koja ravan je nova u koraku (n), koja ostaje (k) i koja se zamenjuje (j)
+function cfg3(){const s=steps[step],n=s.tr||s.ax||(step===1?1:2),f=geo().F[n];return {n,k:f.k,j:f.j,tr:!!s.tr};}
+// ravan se obara tek kad je slika u njoj gotova: u poslednjem potezu koraka
+const obara=()=>!!MOT4[step]&&stanje(step,pk).includes('iv'+cfg3().n);
 function scene3(s){
- const {F,R}=G3,c=cfg3(),PG=[],LN=[],DT=[],EX=[15,0],EXC=[PU,OR],SH=new Set(steps[step].show);
+ const {F,R}=geo(),c=cfg3(),{S,Sp,ima,nov}=faza(),PG=[],LN=[],DT=[],SH=new Set(steps[step].show),EXC=[MH,M1];
  const poly=(pts,col,a)=>PG.push({pts,col:rgba(col,a)}),line=(a,b,col,w=1.6,dash=null)=>LN.push({a,b,col,w,dash}),dot=(p,t,col=INK,r=3)=>DT.push({p,t,col,r});
  const DSH=[5,4],DOT=[2,3];
  // ravan kao pravougaonik oko slike tela: t po osi, h od ose ka slici
  const panel=n=>{const f=F[n],ts=VX.map(v=>tOf(f,v)),hs=VX.map(v=>hOf(f,v)),t0=Math.min(...ts)-1,t1=Math.max(...ts)+1,h1=Math.max(...hs)+1,
    P=(t,h)=>a3(f.O,a3(m3(f.U,t),m3(f.E,h)));return {q:[P(t0,0),P(t1,0),P(t1,h1),P(t0,h1)],a:[P(t0-.4,0),P(t1+.4,0)]};};
- const drawImg=(n,map,al,w=1.7)=>{for(const e of R[n])for(const r of e.runs){const A=map(VX[e.a]),B=map(VX[e.b]);line(lerp3(A,B,r.t0),lerp3(A,B,r.t1),rgba(COLN[n],al),w,r.hid?DSH:null);}};
+ const drawImg=(n,map,al,w=1.7,zuto=false)=>{const D=[];for(const e of R[n])for(const r of e.runs){const A=map(VX[e.a]),B=map(VX[e.b]);D.push([lerp3(A,B,r.t0),lerp3(A,B,r.t1),r.hid]);}
+   if(zuto)D.forEach(d=>line(d[0],d[1],YL,6));D.forEach(d=>line(d[0],d[1],rgba(COLN[n],al),w,d[2]?DSH:null));};
  const axName=n=>n===1?'1x2':F[n].k+'x'+n;
  // pod i zid
  const fl=SH.has(1)||c.n===1,em=n=>n===c.n||n===c.k||n===c.j;
@@ -180,60 +266,46 @@ function scene3(s){
  // telo
  FAC.forEach(f=>poly(f.map(i=>VX[i]),BL,.12));EDG.forEach(([a,b])=>line(VX[a],VX[b],BL,2.2));
  dot(VX[0],'1',BL,2.6);dot(VX[8],'A',BL,2.6);dot(VX[15],'H',BL,2.6);
- // prikazane ravni i slike u njima
- for(const n of [1,2,3,4,5]){const show=SH.has(n)&&(n!==c.n||c.img)||(n===2&&step===0);if(!show&&n!==c.n)continue;if(c.n>=4&&!em(n)&&n!==1&&n!==2)continue;
+ // ravni i gotove slike u njima; slika u novoj ravni tek kad su joj ivice spojene na listu
+ for(const n of [1,2,3,4,5]){const show=n===c.n?ima('iv'+n):SH.has(n);if(!show&&n!==c.n)continue;if(c.n>=4&&!em(n)&&n!==1&&n!==2)continue;
    const f=F[n],al=em(n)?.95:.3;
-   if(n>=3){const p=panel(n);poly(p.q,COLN[n],em(n)?.1:.04);line(p.a[0],p.a[1],INK,em(n)?1.8:1);dot(p.a[1],axName(n),INK,0);dot(lerp3(p.q[1],p.q[2],.55),'π'+'₁₂₃₄₅'[n-1],COLN[n],0);}
-   if(show&&(em(n)||c.n<=3))drawImg(n,v=>img3(f,v),al);}
- // zraci ka novoj ravni
- const fn=F[c.n];VX.forEach(v=>line(v,img3(fn,v),rgba('#7f8f99',.55),1,DOT));
- // pravougaonik teme – slika u πk – podnozje na osi – slika u πn, za primere H i 1
- if(c.n!==2)EX.forEach((i,m)=>{const v=VX[i],fk=F[c.k],X=img3(fn,v),Xk=img3(fk,v),Fo=foot3(fn,v),col=EXC[m];
-   poly([v,Xk,Fo,X],col,.13);line(Xk,Fo,col,1.4,DSH);line(v,X,col,1.1,DOT);
-   line(v,Xk,col,3.2);line(Fo,X,col,3.2);dot(X,'',col,3);dot(Xk,'',col,3);
-   if(c.img){dot(lerp3(Fo,X,.5),f2(hOf(fn,v)),col,0);
-     if(c.j){const fj=F[c.j],Xj=img3(fj,v),fa=F[Math.max(c.j,c.k)],Fj=foot3(fa,v);poly([v,Xj,Fj,Xk],col,.07);line(Xj,Fj,col,3.2);line(Xk,Fj,col,1.1,DSH);line(v,Xj,col,1,DOT);dot(Xj,'',col,3);}}});
+   if(n>=3){const p=panel(n);poly(p.q,COLN[n],em(n)?.1:.04);if(nov('os'+n))line(p.a[0],p.a[1],YL,7);line(p.a[0],p.a[1],INK,em(n)?1.8:1);dot(p.a[1],axName(n),INK,0);dot(lerp3(p.q[1],p.q[2],.55),pi(n),COLN[n],0);}
+   if(show&&(em(n)||c.n<=3))drawImg(n,v=>img3(f,v),al,1.7,nov('iv'+n));}
+ // zraci ka novoj ravni: svi kad se crtaju ordinale ili kad su sve tacke nanete; dok se meri, samo za H i 1
+ const fn=F[c.n];
+ if(c.n===2?ima('iv2'):ima('ord'+c.n)&&(!c.tr||ima('tk'+c.n)))VX.forEach(v=>line(v,img3(fn,v),rgba('#7f8f99',.55),1,DOT));
+ // pravougaonici za H i 1: teme – slika u πk – podnozje na osi – slika (mera se cita u πj, pa nanosi u πn)
+ if(c.n!==2)PRIMER.forEach(([q,i],m)=>{const v=VX[i],X=img3(fn,v),Xk=img3(F[c.k],v),Fo=foot3(fn,v),col=EXC[m],kn='mn'+c.n+':'+q,kj='mj'+c.n+':'+q;
+   const mn=c.tr||c.n===1?ima(kn):ima('ord'+c.n),mj=c.tr&&ima(kj);if(!mn&&!mj)return;
+   line(v,Xk,col,3.2);dot(Xk,'',col,3);
+   if(mj){const Xj=img3(F[c.j],v),Fj=foot3(F[Math.max(c.j,c.k)],v);if(nov(kj))line(Xj,Fj,YL,9);
+     poly([v,Xj,Fj,Xk],col,.07);line(Xj,Fj,col,3.2);line(Xk,Fj,col,1.1,DSH);line(v,Xj,col,1,DOT);dot(Xj,'',col,3);if(!mn)dot(lerp3(Xj,Fj,.5),f2(hOf(fn,v)),col,0);}
+   if(mn){if(nov(kn))line(Fo,X,YL,9);
+     poly([v,Xk,Fo,X],col,.13);line(Xk,Fo,col,1.4,DSH);line(v,X,col,1.1,DOT);line(Fo,X,col,3.2);dot(X,'',col,3);if(c.tr||c.n===1)dot(lerp3(Fo,X,.5),f2(hOf(fn,v)),col,0);}});
+ // nanete tacke nove slike, dok jos nisu spojene
+ if(c.n!==2&&!ima('iv'+c.n)){const stare=tacke(c.n,Sp);tacke(c.n,S).forEach(i=>{const X=img3(fn,VX[i]);if(!stare.includes(i))dot(X,'',YL,7);dot(X,'',COLN[c.n],2.4);});}
  // obaranje nove ravni oko ose u ravan koja ostaje
- if(c.fold&&s>0){const fo=X=>foldPt(fn,X,s);
+ if(obara()&&s>0){const fo=X=>foldPt(fn,X,s);
    if(c.n>=3){const p=panel(c.n);poly(p.q.map(fo),COLN[c.n],.16);}else poly([[-1,0,0],[8,0,0],[8,7,0],[-1,7,0]].map(fo),'#7d95a3',.12);
    drawImg(c.n,v=>fo(img3(fn,v)),1,2);
-   EX.forEach((i,m)=>{const X=img3(fn,VX[i]);for(let q=0;q<16;q++)line(foldPt(fn,X,q/16*s),foldPt(fn,X,(q+1)/16*s),EXC[m],1.2,DOT);dot(fo(X),'',EXC[m],3);});
-   if(s>=.999){const fk=F[c.k];VX.forEach((v,i)=>{const e=EX.indexOf(i);line(img3(fk,v),fo(img3(fn,v)),e<0?rgba('#7f8f99',.7):EXC[e],e<0?1:2,e<0?DSH:null);});}}
+   PRIMER.forEach(([q,i],m)=>{const X=img3(fn,VX[i]);for(let g=0;g<16;g++)line(foldPt(fn,X,g/16*s),foldPt(fn,X,(g+1)/16*s),EXC[m],1.2,DOT);dot(fo(X),'',EXC[m],3);});
+   if(s>=.999){const fk=F[c.k];VX.forEach((v,i)=>{const e=i===15?0:i===0?1:-1;line(img3(fk,v),fo(img3(fn,v)),e<0?rgba('#7f8f99',.7):EXC[e],e<0?1:2,e<0?DSH:null);});}}
  return {PG,LN,DT};
 }
-function draw3(){
- const cv=c3,W=cv.clientWidth,H=cv.clientHeight,dpr=devicePixelRatio||1;if(!W||!H||!G3)return;
- if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);}
- const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
- const sc=scene3(ms),pts=[];
- for(const S of [scene3(0),scene3(1),sc]){S.PG.forEach(p=>pts.push(...p.pts));S.LN.forEach(l=>pts.push(l.a,l.b));}
- const pr=pts.map(P3),xs=pr.map(p=>p[0]),ys=pr.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
- const k=Math.min((W-36)/(x1-x0||1),(H-36)/(y1-y0||1)),ox=W/2-k*(x0+x1)/2,oy=H/2+k*(y0+y1)/2,S=p=>{const q=P3(p);return [ox+k*q[0],oy-k*q[1],q[2]];};
- sc.PG.map(p=>({p,z:p.pts.reduce((s,q)=>s+P3(q)[2],0)/p.pts.length})).sort((a,b)=>a.z-b.z).forEach(({p})=>{g.beginPath();p.pts.map(S).forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.closePath();g.fillStyle=p.col;g.fill();});
- g.lineCap='round';sc.LN.forEach(l=>{const a=S(l.a),b=S(l.b);g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.strokeStyle=l.col;g.lineWidth=l.w;g.setLineDash(l.dash||[]);g.stroke();});
- g.setLineDash([]);g.lineJoin='round';g.font='600 13px system-ui';
- sc.DT.forEach(d=>{const p=S(d.p);if(d.r){g.beginPath();g.arc(p[0],p[1],d.r,0,7);g.fillStyle=d.col;g.fill();}
-  if(d.t){g.lineWidth=3;g.strokeStyle='#fff';g.strokeText(d.t,p[0]+5,p[1]-5);g.fillStyle=d.col;g.fillText(d.t,p[0]+5,p[1]-5);}});
-}
 // pogled upravno na novu ravan: oko je sa strane tela, gleda niz normalu
-function normView(){const c=cfg3(),f=G3.F[c.n],cen=VX.reduce((s,v)=>a3(s,m3(v,1/16)),[0,0,0]),D=m3(f.N,Math.sign(dt3(b3(cen,f.O),f.N))||1);return [Math.atan2(D[0],D[1]),Math.asin(Math.max(-1,Math.min(1,D[2])))];}
-function setView(v){vmode=v;if(v==='norm')[yaw,pitch]=normView();else if(VIEW[v])[yaw,pitch]=VIEW[v];vw.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));}
-function setMs(v){ms=v;msl.value=Math.round(v*100);mlab.textContent=(MOT4[step]||'')+' '+Math.round(v*100)+' %';draw3();}
-function play(){cancelAnimationFrame(animId);if(matchMedia('(prefers-reduced-motion: reduce)').matches){setMs(1);return;}const t0=performance.now(),D=2600,Hd=1000;const f=t=>{const e=t-t0,v=e<D?e/D:e<D+Hd?1:Math.max(0,1-(e-D-Hd)/D);setMs(v*v*(3-2*v));if(e<2*D+Hd)animId=requestAnimationFrame(f);};animId=requestAnimationFrame(f);}
-function show3(){prep3();const c=cfg3();g3.textContent=HINT4[step];mot.style.display=MOT4[step]?'flex':'none';
- vnorm.style.display=c.n>=3?'':'none';vnorm.textContent='Upravno na π'+'₁₂₃₄₅'[c.n-1];if(vmode==='norm'){if(c.n>=3)setView('norm');else [yaw,pitch]=VIEW.koso;}
- if(shown3!==step){shown3=step;cancelAnimationFrame(animId);if(MOT4[step]){setMs(0);play();}else setMs(1);}else draw3();}
-msl.oninput=()=>{cancelAnimationFrame(animId);setMs(msl.value/100);};
-playb.onclick=()=>{setMs(0);play();};
-vw.onclick=e=>{const v=e.target.dataset.v;if(!v)return;setView(v);draw3();};
-{let dr=null;c3.onpointerdown=e=>{dr=[e.clientX,e.clientY];c3.setPointerCapture(e.pointerId);c3.style.cursor='grabbing';};
- c3.onpointermove=e=>{if(!dr)return;yaw-=(e.clientX-dr[0])*.01;pitch=Math.max(-Math.PI/2,Math.min(Math.PI/2,pitch+(e.clientY-dr[1])*.01));dr=[e.clientX,e.clientY];vmode='';vw.querySelectorAll('button').forEach(b=>b.classList.remove('on'));draw3();};
- c3.onpointerup=c3.onpointercancel=()=>{dr=null;c3.style.cursor='grab';};}
-addEventListener('resize',draw3);
-for(const n of [3,4,5])$('a'+n).oninput=e=>{ang[n]=+e.target.value;render();};
-reset.onclick=()=>{ang={...ANG0};render();};
-pills.onclick=e=>{const k=e.target.dataset.k;if(k!==undefined){step=+k;render();}};
-prev.onclick=()=>{step--;render()};next.onclick=()=>{step++;render()};
-addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='ArrowRight'&&step<steps.length-1){step++;render()}if(e.key==='ArrowLeft'&&step>0){step--;render()}});
-render();
+function normView(){const c=cfg3(),f=geo().F[c.n],cen=VX.reduce((s,v)=>a3(s,m3(v,1/16)),[0,0,0]),D=m3(f.N,Math.sign(dt3(b3(cen,f.O),f.N))||1);return [Math.atan2(D[0],D[1]),Math.asin(Math.max(-1,Math.min(1,D[2])))];}
+const pr=Prostor({canvas:c3,scena:scene3,pogledi:vw,mot,msl,playb,mlab,nagib:[-Math.PI/2,Math.PI/2],pogled:v=>v==='norm'?normView():null});
+function crtaj(k,p){
+ step=k;pk=p;const c=cfg3(),ob=obara();
+ views.innerHTML=sheet();pod.innerHTML=axo()+tabela();
+ for(const n of [3,4,5]){$('a'+n).value=ang[n];$('o'+n).textContent=ang[n]+'°';}
+ g3.textContent=HINT4[k];vnorm.style.display=c.n>=3?'':'none';vnorm.textContent='Upravno na '+pi(c.n);
+ // pogled „Upravno“ prati novu ravan; gde nove ravni nema, vraca se na Koso
+ if(pr.v==='norm')pr.pogled(c.n>=3?'norm':'koso');
+ pr.pokazi(k+(ob?'f':''),ob?MOT4[k]:'',true);
+}
+const kor=Koraci({n:steps.length,naslov:k=>steps[k].t,uvod:k=>'<p class="uvod">'+steps[k].u+'</p>',potezi:k=>POT[k],
+ provera:(k,p)=>{step=k;pk=p;return kontrola();},sire:k=>steps[k].e+'<p>'+WHY4[k]+'</p>',crtaj});
+for(const n of [3,4,5])$('a'+n).oninput=e=>{ang[n]=+e.target.value;kor.idi(kor.k,kor.p);};
+reset.onclick=()=>{ang={...ANG0};kor.idi(kor.k,kor.p);};
 </script></html>

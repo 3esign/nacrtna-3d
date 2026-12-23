@@ -23,9 +23,11 @@
   document.head.appendChild(css);
 
   // o: { canvas, scena(s), pogledi (red dugmadi sa data-v), mot (omot klizaca), msl (klizac), playb (dugme), mlab (natpis) }
+  // po zelji: pogled(v) -> [yaw, pitch] za dugme koje nije Koso / Spreda / Odozgo; nagib = [min, max] granice nagiba pri okretanju
   window.Prostor = o => {
-    let [yaw, pitch] = POGLED.koso, ms = 1, anim = 0, kljuc = null, ime = '';
-    const cv = o.canvas;
+    let [yaw, pitch] = POGLED.koso, ms = 1, anim = 0, kljuc = null, ime = '', vime = 'koso', tamoNazad = false;
+    const cv = o.canvas, [nagMin, nagMax] = o.nagib || [-.15, Math.PI / 2];
+    const ugao = v => POGLED[v] || (o.pogled && o.pogled(v)) || null;
     function crtaj() {
       const W = cv.clientWidth, H = cv.clientHeight, dpr = devicePixelRatio || 1; if (!W || !H) return;
       if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
@@ -41,7 +43,9 @@
       sc.DT.forEach(d => {
         const p = S(d.p); if (d.r) { g.beginPath(); g.arc(p[0], p[1], d.r, 0, 7); g.fillStyle = d.col; g.fill(); }
         if (d.t) { // „Tx“, „K1“, „Ar“, „Tz⁰“: drugo slovo ide kao indeks
-          const m = d.t.match(/^([A-Z])([xyz0-9r])(⁰?)$/), parts = m ? [[m[1], 0, 13], [m[2], 4, 10], [m[3], -2, 12]] : [[d.t, 0, 13]]; let x = p[0] + 5;
+          const m = d.t.match(/^([A-Z])([xyz0-9r])(⁰?)$/), parts = m ? [[m[1], 0, 13], [m[2], 4, 10], [m[3], -2, 12]] : [[d.t, 0, 13]];
+          // natpis uz desnu ivicu platna se pomera ulevo, da ne bude odsecen
+          const sir = parts.reduce((s, [t, , fz]) => { if (!t) return s; g.font = '600 ' + fz + 'px system-ui'; return s + g.measureText(t).width; }, 0); let x = Math.max(2, Math.min(p[0] + 5, W - sir - 2));
           for (const [t, dy, fz] of parts) { if (!t) continue; g.font = '600 ' + fz + 'px system-ui'; g.lineWidth = 3; g.strokeStyle = '#fff'; g.strokeText(t, x, p[1] - 5 + dy); g.fillStyle = d.col; g.fillText(t, x, p[1] - 5 + dy); x += g.measureText(t).width; }
         }
       });
@@ -49,22 +53,25 @@
     function setMs(v) { ms = v; o.msl.value = Math.round(v * 100); o.mlab.textContent = ime + ' ' + Math.round(v * 100) + ' %'; crtaj(); }
     function pusti() {
       cancelAnimationFrame(anim); if (matchMedia('(prefers-reduced-motion: reduce)').matches) { setMs(1); return; }
-      const t0 = performance.now(), f = t => { const v = Math.min(1, (t - t0) / 2600); setMs(v * v * (3 - 2 * v)); if (v < 1) anim = requestAnimationFrame(f); }; anim = requestAnimationFrame(f);
+      // obican pokret ide 0 -> 1; „tamo pa nazad“ stane na 1, pa se vrati na 0
+      const t0 = performance.now(), D = 2600, STOJ = 1000, kraj = tamoNazad ? 2 * D + STOJ : D;
+      const f = t => { const e = t - t0, v = e < D ? e / D : !tamoNazad || e < D + STOJ ? 1 : Math.max(0, 1 - (e - D - STOJ) / D); setMs(v * v * (3 - 2 * v)); if (e < kraj) anim = requestAnimationFrame(f); }; anim = requestAnimationFrame(f);
     }
-    const dugmad = on => o.pogledi.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === on));
+    const dugmad = v => o.pogledi.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+    function pogled(v) { const q = ugao(v); if (!q) return false; [yaw, pitch] = q; vime = v; dugmad(v); crtaj(); return true; }
     o.msl.oninput = () => { cancelAnimationFrame(anim); setMs(o.msl.value / 100); };
     o.playb.onclick = () => { setMs(0); pusti(); };
-    o.pogledi.onclick = e => { const v = e.target.dataset.v; if (!v || !POGLED[v]) return; [yaw, pitch] = POGLED[v]; dugmad(e.target); crtaj(); };
+    o.pogledi.onclick = e => { const v = e.target.dataset.v; if (v) pogled(v); };
     let dr = null;
     cv.onpointerdown = e => { dr = [e.clientX, e.clientY]; cv.setPointerCapture(e.pointerId); cv.style.cursor = 'grabbing'; };
-    cv.onpointermove = e => { if (!dr) return; yaw -= (e.clientX - dr[0]) * .01; pitch = Math.max(-.15, Math.min(Math.PI / 2, pitch + (e.clientY - dr[1]) * .01)); dr = [e.clientX, e.clientY]; dugmad(null); crtaj(); };
+    cv.onpointermove = e => { if (!dr) return; yaw -= (e.clientX - dr[0]) * .01; pitch = Math.max(nagMin, Math.min(nagMax, pitch + (e.clientY - dr[1]) * .01)); dr = [e.clientX, e.clientY]; vime = ''; dugmad(''); crtaj(); };
     cv.onpointerup = cv.onpointercancel = () => { dr = null; cv.style.cursor = 'grab'; };
     addEventListener('resize', crtaj);
     return {
-      crtaj,
-      // novi kljuc (korak) pusta pokret od pocetka; isti kljuc samo precrta sliku
-      pokazi(k, pokret) {
-        ime = pokret || ''; o.mot.style.display = pokret ? 'flex' : 'none';
+      crtaj, pogled, get v() { return vime; },
+      // novi kljuc (korak) pusta pokret od pocetka; isti kljuc samo precrta sliku; povratak = pokret ide tamo pa nazad
+      pokazi(k, pokret, povratak) {
+        ime = pokret || ''; tamoNazad = !!povratak; o.mot.style.display = pokret ? 'flex' : 'none';
         if (kljuc !== k) { kljuc = k; cancelAnimationFrame(anim); if (pokret) { setMs(0); pusti(); } else setMs(1); } else crtaj();
       }
     };

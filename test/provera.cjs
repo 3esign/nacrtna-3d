@@ -677,4 +677,63 @@ for (const [name, z] of Object.entries(ZAD)) {
   console.log('19) koraci.js + prostor.js: ' + m.setnji + ' setnji napred-nazad; Vezba 5 ima ' + m.poteza5 + ' poteza, Vezba 9 ' + m.poteza9 + ', svaki sa „Crtaš“ i „Zašto“ (najduza recenica ' + m.najduza + ' reci); Spreda = nacrt, Odozgo = tlocrt ' + JSON.stringify(m));
 }
 
+// 20) vezba-4.html u obliku Vezbe 9: koraci.js + prostor.js, 8 koraka u potezima „Crtaš“ + „Zašto“; list raste potez po potez, mera pre nanosenja
+{
+  const root = path.join(__dirname, '..'), h = fs.readFileSync(path.join(root, 'vezba-4.html'), 'utf8'), ps = fs.readFileSync(path.join(root, 'prostor.js'), 'utf8');
+  const POT = new Function(h.split('//V4-POT-BEGIN')[1].split('//V4-POT-END')[0] + '; return POT;')();
+  const Z = new Function(h.split('//V4-FAZA-BEGIN')[1].split('//V4-FAZA-END')[0] + '; return {stanje,prethodno,tacke};')();
+  const W = new Function(h.split('//V4-BEGIN')[1].split('//V4-END')[0] + '; return {planes,VX,ANG0};')();
+  const m = { poteza: 0, najduza: 0, kljuceva: 0, zutih: 0 }, KORAKA = 8, POTEZA = 28, np = k => POT[k].length;
+  const golo = s => s.replace(/<[^>]+>/g, ''), reci = s => golo(s).split(/[.!?]\s+|:\s+(?=[A-ZČĆŠĐŽ])/).map(r => r.trim().split(/\s+/).filter(Boolean).length);
+  if (POT.length !== KORAKA) bad('vezba-4: ' + POT.length + ' koraka sa potezima umesto ' + KORAKA);
+  if ((h.split('const steps=[')[1].split('\n];')[0].match(/^ \{t:/gm) || []).length !== POT.length) bad('vezba-4: broj koraka i broj grupa poteza se razlikuju');
+  POT.forEach((P, k) => { if (!(Array.isArray(P) && P.length >= 2)) bad('vezba-4: korak ' + (k + 1) + ' nema bar dva poteza');
+    P.forEach((p, i) => { m.poteza++;
+      if (!(p.length === 3 && p.every(t => typeof t === 'string') && golo(p[0]).trim().length >= 3 && golo(p[1]).trim().length > 10 && golo(p[2]).trim().length > 20)) bad('vezba-4: potez ' + (k + 1) + '.' + (i + 1) + ' nema naslov, „crtaš“ i „zašto“');
+      if (!/class="hl"/.test(p[1])) bad('vezba-4: potez ' + (k + 1) + '.' + (i + 1) + ' ne obelezava sta se crta');
+      for (const t of [p[1], p[2]]) for (const r of reci(t)) { m.najduza = Math.max(m.najduza, r); if (r > 28) bad('vezba-4: potez ' + (k + 1) + '.' + (i + 1) + ' ima recenicu od ' + r + ' reci'); } }); });
+  if (m.poteza !== POTEZA) bad('vezba-4: ' + m.poteza + ' poteza umesto ' + POTEZA);
+  for (const t of ['<script src="koraci.js"></script>', '<script src="prostor.js"></script>', 'Koraci({', 'Prostor({', '<div class="dva"><div id="views"></div>', 'potezi:k=>POT[k]', 'const at=(k,n)=>step>k||(step===k&&pk>=n),hi=(k,n)=>step===k&&pk===n;', "pogled:v=>v==='norm'?normView():null", 'nagib:[-Math.PI/2,Math.PI/2]']) if (!h.includes(t)) bad('vezba-4: nedostaje ' + t);
+  if (/function draw3|location\.hash|function render\(/.test(h)) bad('vezba-4: ostalo staro koracanje ili stari 3D');
+  // list raste: u koraku svaki potez dodaje bar jedan kljuc i nijedan ne skida; posle poslednjeg poteza nema skrivene faze
+  const trajan = q => /^(os|iv|im|tk)/.test(q), prvi = {}, put = [];
+  let pre = null;
+  for (let k = 0; k < POT.length; k++) for (let p = 0; p < np(k); p++) {
+    const S = Z.stanje(k, p), Sp = Z.prethodno(k, p, np), ime = (k + 1) + '.' + (p + 1); put.push([k, p]); m.kljuceva = Math.max(m.kljuceva, S.length);
+    if (new Set(S).size !== S.length) bad('vezba-4: potez ' + ime + ' ima ponovljen kljuc');
+    if (pre && JSON.stringify(Sp) !== JSON.stringify(pre)) bad('vezba-4: prethodno(' + ime + ') nije stanje prethodnog poteza');
+    const novi = S.filter(q => !Sp.includes(q)); m.zutih += novi.length;
+    if ((k || p) && !novi.length) bad('vezba-4: potez ' + ime + ' ne dodaje nista na list');
+    if (!(k || p) && novi.length) bad('vezba-4: prvi potez ne sme nista da oboji');
+    if (p > 0 && Sp.some(q => !S.includes(q))) bad('vezba-4: potez ' + ime + ' skida nesto sto je prethodni nacrtao');
+    if (pre && pre.some(q => trajan(q) && !S.includes(q))) bad('vezba-4: potez ' + ime + ' brise osu, tacke ili ivice');
+    S.forEach(q => { if (!(q in prvi)) prvi[q] = put.length - 1; });
+    pre = S;
+  }
+  for (let k = 0; k < POT.length; k++) if (JSON.stringify(Z.stanje(k, np(k))) !== JSON.stringify(Z.stanje(k, np(k) - 1))) bad('vezba-4: korak ' + (k + 1) + ' ima fazu bez poteza');
+  // redosled crtanja: osa, ordinale, mera u slici koja se menja, ista mera u novoj slici, sve tacke, ivice
+  for (const n of [3, 4, 5]) { const red = ['os' + n, 'ord' + n, 'mj' + n + ':H', 'mn' + n + ':H', 'mn' + n + ':1', 'tk' + n, 'iv' + n];
+    for (let i = 0; i < red.length; i++) { if (!(red[i] in prvi)) bad('vezba-4: nikad se ne crta ' + red[i]); else if (i && !(prvi[red[i]] > prvi[red[i - 1]])) bad('vezba-4: ' + red[i] + ' se crta pre ' + red[i - 1]); }
+    if (prvi['tk' + n + ':H'] !== prvi['mn' + n + ':H'] || prvi['tk' + n + ':1'] !== prvi['mn' + n + ':1'] || prvi['mj' + n + ':1'] !== prvi['mn' + n + ':1']) bad('vezba-4: tacka H ili 1 u π' + n + ' ne nastaje u potezu u kome se nanosi njena mera'); }
+  for (const [a, b] of [['iv2', 'im2'], ['im2', 'ord1'], ['ord1', 'tk1:z'], ['tk1:z', 'tk1'], ['tk1', 'iv1'], ['iv1', 'os3'], ['iv3', 'os4'], ['iv4', 'os5']]) if (!(prvi[b] > prvi[a])) bad('vezba-4: ' + b + ' se crta pre ' + a);
+  // na kraju je sve na listu; tacke se pojavljuju: prvo H, pa 1, pa sve
+  const kraj = Z.stanje(POT.length - 1, np(POT.length - 1) - 1);
+  for (const q of ['os1', 'iv2', 'im2', 'iv1', 'os3', 'iv3', 'os4', 'iv4', 'os5', 'iv5']) if (!kraj.includes(q)) bad('vezba-4: na kraju nedostaje ' + q);
+  for (const n of [1, 2, 3, 4, 5]) if (Z.tacke(n, kraj).join() !== W.VX.map((_, i) => i).join()) bad('vezba-4: na kraju π' + n + ' nema svih 16 tacaka');
+  if (Z.tacke(1, Z.stanje(1, 1)).join() !== '8,9,10,11,12,13,14,15' || Z.tacke(1, Z.stanje(1, 0)).length || Z.tacke(3, Z.stanje(3, 0)).length || Z.tacke(3, Z.stanje(3, 1)).join() !== '15' || Z.tacke(3, Z.stanje(3, 2)).join() !== '15,0' || Z.tacke(5, Z.stanje(7, 3)).length !== 16) bad('vezba-4: tacke se ne nanose redom zadnja strana / H / 1 / sve');
+  // tekst imenuje pravu sliku: mera iz πj (one koja se menja), nanosi se u πn; brojevi 1 i 5 cm su stvarna rastojanja od π2
+  const P = W.planes(W.ANG0), sub = n => 'π' + '₁₂₃₄₅'[n - 1];
+  for (const n of [3, 4, 5]) { const K = POT[2 * n - 3], j = P[n].j, k = P[n].k;
+    if (j !== n - 2 || k !== n - 1) bad('vezba-4: lanac ravni za π' + n);
+    if (!K[0][0].includes(sub(j)) || !golo(K[0][2]).includes(sub(j)) || !K[1][0].includes(sub(n)) || !golo(K[1][1]).includes(k + 'x' + n)) bad('vezba-4: potezi za π' + n + ' ne imenuju sliku koja se menja (' + sub(j) + ') i osu ' + k + 'x' + n);
+    if (!golo(K[2][1]).includes(sub(j)) || !golo(K[4][2]).includes(sub(k))) bad('vezba-4: mera tacke 1 ili vidljivost u π' + n + ' citaju se iz pogresne slike');
+    if (!POT[2 * n - 4][0][0].includes(k + 'x' + n)) bad('vezba-4: korak ose ' + k + 'x' + n); }
+  const ys = [...new Set(W.VX.map(v => v[1]))].sort((a, b) => a - b);
+  if (ys.join() !== '1,5' || !golo(POT[1][1][1]).includes('1 cm') || !golo(POT[1][2][1]).includes('5 cm') || !golo(POT[3][0][1]).includes('1 cm') || !golo(POT[3][2][1]).includes('5 cm')) bad('vezba-4: 1 cm i 5 cm u tekstu nisu rastojanja tela od π2 (' + ys.join() + ')');
+  if (P[3].h(W.VX[15]) !== 1 || P[3].h(W.VX[0]) !== 5) bad('vezba-4: mera H i 1 za π3');
+  // prostor.js: dodatni pogled, sire granice nagiba i pokret tamo-nazad su po zelji; bez njih Vezba 5 i 9 rade kao pre
+  for (const t of ['o.pogled && o.pogled(v)', 'o.nagib || [-.15, Math.PI / 2]', 'pokazi(k, pokret, povratak)', 'tamoNazad ? 2 * D + STOJ : D']) if (!ps.includes(t)) bad('prostor.js: nedostaje ' + t);
+  console.log('20) vezba-4.html: ' + POT.length + ' koraka u ' + m.poteza + ' poteza, svaki sa „Crtaš“ i „Zašto“ (najduza recenica ' + m.najduza + ' reci); list raste potez po potez (' + m.zutih + ' novih elemenata, najvise ' + m.kljuceva + ' odjednom), osa → ordinale → mera u πj → mera u πn → tacke → ivice ' + JSON.stringify(m));
+}
+
 console.log(fail ? `PADA (${fail})` : 'PROLAZI'); process.exit(fail ? 1 : 0);
