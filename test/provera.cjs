@@ -523,4 +523,28 @@ for (const [name, z] of Object.entries(ZAD)) {
   console.log('14) vezba-4.html 3D: ' + sets.length + ' kompleta uglova; π1..π5 kao okviri u prostoru, πn ⊥ πk, osa u πk, zrak ⊥ ravni, 3D slika = tacka lista, obaranje oko ose spusta sliku tacno na list (osa miruje, krut pokret), pravougaonik teme–slike–podnozje ' + JSON.stringify(m));
 }
 
+// 15) zajednicki red "Oblast" na svakoj stranici; Vezba 9 prodor AV u 5 poteza
+{
+  const root = path.join(__dirname, '..'), oj = fs.readFileSync(path.join(root, 'oblasti.js'), 'utf8');
+  const hrefs = [...oj.matchAll(/\['([a-z0-9-]+\.html)(#[^']*)?', '/g)].map(m => m[1]);
+  if (hrefs.length !== 8) bad('oblasti: ' + hrefs.length + ' linkova umesto 8');
+  for (const h of new Set(hrefs)) if (!fs.existsSync(path.join(root, h))) bad('oblasti: nema fajla ' + h);
+  const pages = fs.readdirSync(root).filter(f => f.endsWith('.html') && f !== 'index.html');
+  for (const f of pages) { const s = fs.readFileSync(path.join(root, f), 'utf8'); if (!s.includes('<div id="oblasti"></div><script src="oblasti.js"></script>')) bad('oblasti: ' + f + ' nema red'); }
+  const ix = fs.readFileSync(path.join(root, 'index.html'), 'utf8').split('id="gSec"')[1].split('</div>')[0];
+  for (const h of new Set(hrefs)) if (h !== 'index.html' && !ix.includes('href="' + h + '"')) bad('index: red Oblast nema ' + h);
+  const v9 = fs.readFileSync(path.join(root, 'vezba-9.html'), 'utf8'), n = (v9.split('const PK=[')[1] || '').split(']];')[0].split(/^ \['/m).length - 1;
+  if (n !== 5) bad('v9: prodor AV ima ' + n + ' poteza umesto 5');
+  console.log('15) oblasti.js: ' + hrefs.length + ' linkova, ' + pages.length + ' stranica + index imaju isti red; vezba-9 prodor AV u ' + n + ' poteza');
+}
+
+// 16) prodor.html: podrazumevano se crta potez po potez (#p=0 = sve odjednom), red koraka nosi pod-korake k.s, tekuci potez je prvi u kartici
+{
+  const s = fs.readFileSync(path.join(__dirname, '..', 'prodor.html'), 'utf8');
+  if (!s.includes("st.rd=h.get('p')!=='0'")) bad('prodor: crtanje redom nije podrazumevano');
+  if (!s.includes('class="pz ') || !s.includes('t.dataset.s!==undefined)setS(')) bad('prodor: nema pod-koraka u redu koraka');
+  if (!s.includes('uRedu?redomHTML()+')) bad('prodor: tekuci potez nije na vrhu kartice');
+  console.log('16) prodor.html: podrazumevano potez po potez, pod-koraci k.s u redu koraka, tekuci potez na vrhu kartice');
+}
+
 console.log(fail ? `PADA (${fail})` : 'PROLAZI'); process.exit(fail ? 1 : 0);

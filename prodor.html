@@ -28,6 +28,8 @@
   .steps button.st{padding:4px 9px;font-size:13px}
   .steps button.s1{border-bottom:3px solid var(--p1)} .steps button.s2{border-bottom:3px solid var(--p2)} .steps button.s3{border-bottom:3px solid var(--p3)}
   .steps .nav{font-weight:700}
+  .steps button.pz{padding:2px 8px;font-size:12px;border-radius:12px;background:#fffdf5;border-color:#fde68a;color:#92400e}
+  .steps button.pz.on{background:#f59e0b;border-color:#f59e0b;color:#fff;font-weight:700}
   main{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:8px 16px}
   .pane{background:#fff;border:1px solid var(--line);border-radius:10px;position:relative;overflow:hidden;min-width:0}
   .pane h2{position:absolute;left:12px;top:8px;margin:0;font-size:12px;font-weight:600;color:var(--mut);letter-spacing:.04em;text-transform:uppercase;pointer-events:none;z-index:1}
@@ -62,6 +64,7 @@
   .redom li.cur{background:#fde68a;font-weight:500}
   .redom li.fut{color:#94a3b8}
   .redom li.fut .d3{color:#cbd5e1}
+  details.teo{margin:6px 0 0} details.teo summary{cursor:pointer;font-weight:600;color:#475569;font-size:13.5px}
   .redom .d3{display:block;color:var(--mut);font-size:12.6px}
   .quiz{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
   #qMsg{margin-top:6px}
@@ -98,7 +101,7 @@
 <body>
 <header>
   <h1>Prodori prave kroz ravni projekcija — 3D i crtež uporedo</h1>
-  <div class="grp"><a class="lnk" href="zadaci.html">Svi zadaci</a><a class="lnk" href="tacke.html">Tačke</a><a class="lnk" href="index.html">Transformacija i rotacija</a></div>
+  <div id="oblasti"></div><script src="oblasti.js"></script>
   <div class="grp"><button id="bTabla">Prava sa table</button><button class="go" id="bFold">▶ Obori ravni u crtež</button><button id="bView">Vrati pogled</button></div>
 </header>
 <div class="steps" id="gStep"></div>
@@ -505,14 +508,15 @@ function info(){
       `<div class="rules">P₁: produži a″ do ose x · P₂: produži a′ do ose x · P₃: a′ i a″ do uspravne ose kroz O · ordinalom u drugu projekciju.</div>`;
     $('tSign').innerHTML=tabela(); return;
   }
-  $('tTitle').textContent=`${st.k+1}/${STEPS.length} · ${B_[id][0]}`;
-  $('tBody').innerHTML=B_[id][1]+redomHTML();
+  const RN=redom().items.length, uRedu=st.rd&&RN>0;
+  $('tTitle').textContent=`${st.k+1}${uRedu&&RN>1?'.'+(clamp(st.s,0,RN-1)+1):''}/${STEPS.length} · ${B_[id][0]}`;
+  $('tBody').innerHTML=uRedu?redomHTML()+`<details class="teo"><summary>Šta se u ovom koraku traži i zašto</summary>${B_[id][1]}</details>`:B_[id][1]+redomHTML();
   $('tSign').innerHTML=st.k>=1?tabela():'';
 }
 
 function ui(){
-  $('gStep').innerHTML='<button class="nav" data-d="-1">◀ Nazad</button>'+STEPS.map((s,i)=>`<button class="st ${i===st.k&&!st.quiz?'on':''} ${['','s1','s2','s3'][i]||''}" data-k="${i}">${i+1} · ${s[1]}</button>`).join('')+'<button class="go nav" data-d="1">Dalje ▶</button>';
-  const RN=redom().items.length;
+  const RN=redom().items.length, pz=!st.quiz&&st.rd&&RN>1;
+  $('gStep').innerHTML='<button class="nav" data-d="-1">◀ Nazad</button>'+STEPS.map((s,i)=>`<button class="st ${i===st.k&&!st.quiz?'on':''} ${['','s1','s2','s3'][i]||''}" data-k="${i}">${i+1} · ${s[1]}</button>`+(pz&&i===st.k?Array.from({length:RN},(_,j)=>`<button class="pz ${j===clamp(st.s,0,RN-1)?'on':''}" data-s="${j}" title="potez ${j+1} od ${RN}">${i+1}.${j+1}</button>`).join(''):'')).join('')+'<button class="go nav" data-d="1">Dalje ▶</button>';
   $('mLab').innerHTML=st.quiz?`Vežba<small>${Math.min(st.quiz.i,6)}/6 projekcija</small>`:`${st.k+1}/${STEPS.length} · ${STEPS[st.k][1]}<small>${st.rd&&RN?`potez ${clamp(st.s,0,RN-1)+1}/${RN}`:`A(${fp(st.A)}) · B(${fp(st.B)})`}</small>`;
   $('bFold').textContent=st.f>.5?'◀ Vrati u prostor':'▶ Obori ravni u crtež';
   $('sF').value=st.f; $('oF').textContent=Math.round(st.f*100)+'%';
@@ -591,7 +595,7 @@ function quizClick(u,v){
 }
 
 // --- dogadjaji ---
-$('gStep').onclick=e=>{const t=e.target.closest('button'); if(!t)return; if(t.dataset.k!==undefined)go(+t.dataset.k); else korak(+t.dataset.d);};
+$('gStep').onclick=e=>{const t=e.target.closest('button'); if(!t)return; if(t.dataset.s!==undefined)setS(+t.dataset.s); else if(t.dataset.k!==undefined)go(+t.dataset.k); else korak(+t.dataset.d);};
 $('mNav').onclick=e=>{const t=e.target.closest('button'); if(t)korak(+t.dataset.d);};
 $('tBody').onclick=e=>{const b=e.target.closest('button[data-r]'); if(b){const r=b.dataset.r; if(r==='x')redomKraj(); else if(r==='0')setS(0); else korak(+r); return;}
   const li=e.target.closest('li[data-s]'); if(li)setS(+li.dataset.s);};
@@ -622,7 +626,7 @@ function applyHash(){
   const h=new URLSearchParams(location.hash.slice(1)), pv=s=>{const v=(s||'').split(/[,;]/).map(parseFloat);return v.length===3&&v.every(isFinite)?v.map(c=>clamp(c,-9,9)):null;};
   const A=pv(h.get('A')), B=pv(h.get('B')); if(A&&B&&A.join()!==B.join()){st.A=A;st.B=B;}
   if(h.get('k'))st.k=clamp(+h.get('k')-1,0,STEPS.length-1);
-  st.rd=!!h.get('p'); st.s=st.rd?Math.max(0,+h.get('p')-1||0):0;
+  st.rd=h.get('p')!=='0'; st.s=st.rd?Math.max(0,(+h.get('p')||1)-1):0;
   st.f=ciljF(); if(h.get('f')){const v=+h.get('f'); st.f=clamp(v>1?v/100:v);}
   st.quiz=null; setR();
   if(h.get('vezba'))newQuiz(); else ui();
